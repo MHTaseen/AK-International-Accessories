@@ -3,14 +3,14 @@ import mongoose from 'mongoose';
 import crypto from 'node:crypto';
 import { SiteConfig, DEFAULT_SECTION_ORDER } from '../models/SiteConfig.js';
 import { requireAdmin, adminWriteLimiter } from '../middleware/adminAuth.js';
+import { loadDevData, saveDevData } from '../utils/devJsonStore.js';
 
 const router = Router();
 
 const SAFE_UPLOAD_URL_REGEX = /^\/api\/uploads\/[a-f0-9-]{36}\.[a-z0-9]{1,8}$/;
 const VALID_SECTIONS = new Set(DEFAULT_SECTION_ORDER);
 
-// Dev memory fallback
-let devSiteConfig = {
+const DEFAULT_DEV_CONFIG = {
   homeSectionOrder: [...DEFAULT_SECTION_ORDER],
   imageTrain: [],
   showcaseSlots: [
@@ -21,6 +21,8 @@ let devSiteConfig = {
   mapLocation: '1126, Jhawtola, Cumilla, Bangladesh',
   whatsappNumber: '',
 };
+
+let devSiteConfig = loadDevData('siteConfig.json', DEFAULT_DEV_CONFIG);
 
 function isDbConnected() {
   return mongoose.connection.readyState === 1;
@@ -48,6 +50,7 @@ async function getOrCreateConfig() {
 async function saveConfigPatch(patch) {
   if (!isDbConnected()) {
     devSiteConfig = { ...devSiteConfig, ...patch };
+    saveDevData('siteConfig.json', devSiteConfig);
     return devSiteConfig;
   }
   return SiteConfig.findOneAndUpdate(

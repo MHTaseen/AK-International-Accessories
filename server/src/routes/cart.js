@@ -9,6 +9,7 @@ import {
   resolveSessionUser,
   adminWriteLimiter,
 } from '../middleware/adminAuth.js';
+import { loadDevData, saveDevData } from '../utils/devJsonStore.js';
 
 const router = Router();
 
@@ -20,7 +21,8 @@ const trackLimiter = rateLimit({
   message: { error: 'Too many cart actions. Please try again shortly.' },
 });
 
-const devMemoryEvents = [];
+const devMemoryEvents = loadDevData('cartEvents.json', []);
+const persistEvents = () => saveDevData('cartEvents.json', devMemoryEvents);
 
 function isDbConnected() {
   return mongoose.connection.readyState === 1;
@@ -110,6 +112,7 @@ router.post('/track', trackLimiter, requireCsrfHeader, async (req, res, next) =>
       createdAt: new Date().toISOString(),
     };
     devMemoryEvents.unshift(created);
+    persistEvents();
     return res.status(201).json({ event: serializeEvent(created) });
   } catch (err) {
     return next(err);
@@ -155,6 +158,7 @@ router.patch('/tracker/:id', adminWriteLimiter, requireAdmin, async (req, res, n
     const target = devMemoryEvents.find((e) => e.id === id);
     if (!target) return res.status(404).json({ error: 'Tracker entry not found.' });
     target.status = status;
+    persistEvents();
     return res.status(200).json({ event: serializeEvent(target) });
   } catch (err) {
     return next(err);
@@ -177,6 +181,7 @@ router.delete('/tracker/:id', adminWriteLimiter, requireAdmin, async (req, res, 
     const idx = devMemoryEvents.findIndex((e) => e.id === id);
     if (idx === -1) return res.status(404).json({ error: 'Tracker entry not found.' });
     devMemoryEvents.splice(idx, 1);
+    persistEvents();
     return res.status(200).json({ deletedId: id });
   } catch (err) {
     return next(err);

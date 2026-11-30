@@ -22,37 +22,32 @@
   height: 40px;
   padding: 0 1.15rem;
   border-radius: 999px;
-  border: 1px solid rgba(230, 236, 245, 0.28);
-  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(102, 0, 51, 0.32);
+  background: rgba(255, 255, 255, 0.84);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  color: var(--white-pure);
+  color: var(--burgundy-primary);
   font-family: inherit;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .product-detail__nav-btn:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--burgundy-rich);
+  color: var(--white-pure);
 }
 
 .product-detail__state-card,
 .product-detail__main-card {
   padding: 1.5rem;
   border-radius: 24px;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(203, 213, 225, 0.06) 55%,
-    rgba(102, 0, 51, 0.14) 100%
-  );
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(232, 236, 243, 0.78));
   backdrop-filter: blur(22px) saturate(175%);
   -webkit-backdrop-filter: blur(22px) saturate(175%);
-  border: 1px solid rgba(230, 236, 245, 0.24);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    0 18px 46px rgba(2, 8, 22, 0.44);
+  border: 1px solid rgba(102, 0, 51, 0.18);
+  box-shadow: 0 18px 46px rgba(36, 4, 20, 0.14);
+  color: var(--navy-deep);
 }
 
 .product-detail__main-card {
@@ -145,8 +140,8 @@
 
 .product-detail__title {
   font-size: clamp(1.35rem, 2.4vw, 2rem);
-  font-weight: 700;
-  color: var(--white-pure);
+  font-weight: 800;
+  color: var(--burgundy-primary);
   line-height: 1.2;
 }
 
@@ -162,20 +157,20 @@
   gap: 1rem;
   padding: 0.55rem 0.85rem;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(230, 236, 245, 0.14);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(102, 0, 51, 0.14);
 }
 
 .product-detail__field-label {
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--silver-mid);
+  color: #5a3848;
 }
 
 .product-detail__field-value {
   font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--white-pure);
+  font-weight: 700;
+  color: var(--navy-deep);
   text-align: right;
 }
 
@@ -262,8 +257,8 @@
 
 .product-detail__related-title {
   font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--white-pure);
+  font-weight: 800;
+  color: var(--burgundy-primary);
 }
 
 .product-detail__related-grid {
@@ -275,8 +270,9 @@
 .product-detail__related-card {
   border-radius: 18px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(230, 236, 245, 0.2);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(102, 0, 51, 0.18);
+  box-shadow: 0 10px 26px rgba(36, 4, 20, 0.1);
 }
 
 .product-detail__related-trigger {
@@ -285,7 +281,7 @@
   background: transparent;
   padding: 0;
   text-align: left;
-  color: var(--white-pure);
+  color: var(--navy-deep);
   cursor: pointer;
 }
 

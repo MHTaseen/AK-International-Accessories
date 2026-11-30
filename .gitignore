@@ -18,6 +18,7 @@ client/.env.*
 client/dist/
 server/dist/
 server/uploads/
+server/data/
 
 # Logs & OS
 *.log

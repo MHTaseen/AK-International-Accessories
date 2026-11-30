@@ -65,11 +65,11 @@ export async function requireAdmin(req, res, next) {
 }
 
 /**
- * Stricter rate limiter for admin write endpoints.
+ * Rate limiter for authenticated admin write endpoints (generous for bulk catalog setup while still preventing abuse).
  */
 export const adminWriteLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: process.env.NODE_ENV === 'production' ? 500 : 1500,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Too many admin requests. Please try again later.' },

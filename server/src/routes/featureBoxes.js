@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { FeatureBox, ALLOWED_FEATURE_ICONS } from '../models/FeatureBox.js';
 import { requireAdmin, adminWriteLimiter } from '../middleware/adminAuth.js';
 import { noSqlSanitizer } from '../middleware/security.js';
+import { loadDevData, saveDevData } from '../utils/devJsonStore.js';
 
 const router = Router();
 
@@ -40,8 +41,8 @@ const DEFAULT_FEATURE_BOXES = [
   },
 ];
 
-// Development-only in-memory store when MongoDB is not connected
-const devMemoryBoxes = DEFAULT_FEATURE_BOXES.map((box) => ({ ...box }));
+// Persistent local JSON fallback when MongoDB is not connected
+const devMemoryBoxes = loadDevData('featureBoxes.json', DEFAULT_FEATURE_BOXES);
 
 function isDbConnected() {
   return mongoose.connection.readyState === 1;
@@ -197,6 +198,7 @@ router.put(
       }
 
       devMemoryBoxes[slot] = { slot, title, subtitle, icon, customIcon };
+      saveDevData('featureBoxes.json', devMemoryBoxes);
       return res.status(200).json({ box: serializeBox(devMemoryBoxes[slot]) });
     } catch (err) {
       return next(err);

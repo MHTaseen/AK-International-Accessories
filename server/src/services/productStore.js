@@ -2,9 +2,11 @@ import mongoose from 'mongoose';
 import crypto from 'node:crypto';
 import { Product } from '../models/Product.js';
 import { deleteUploadedFileByUrl } from '../routes/uploads.js';
+import { loadDevData, saveDevData } from '../utils/devJsonStore.js';
 
-// Development-only in-memory store when MongoDB is not connected
-const devMemoryProducts = [];
+// Persistent local JSON fallback when MongoDB is not connected
+const devMemoryProducts = loadDevData('products.json', []);
+const persistProducts = () => saveDevData('products.json', devMemoryProducts);
 
 function isDbConnected() {
   return mongoose.connection.readyState === 1;
@@ -86,6 +88,7 @@ export async function createProductRecord({ categoryId, fields, media, showOnHom
     createdAt: new Date().toISOString(),
   };
   devMemoryProducts.unshift(created);
+  persistProducts();
   return created;
 }
 
@@ -102,6 +105,7 @@ export async function updateProductRecord(id, updates) {
   const target = devMemoryProducts.find((p) => p.id === id);
   if (!target) return null;
   Object.assign(target, updates);
+  persistProducts();
   return target;
 }
 
@@ -118,6 +122,7 @@ export async function deleteProductRecord(id) {
   const idx = devMemoryProducts.findIndex((p) => p.id === id);
   if (idx === -1) return null;
   const [removed] = devMemoryProducts.splice(idx, 1);
+  persistProducts();
   if (removed?.media) {
     for (const m of removed.media) deleteUploadedFileByUrl(m.url);
   }
@@ -147,5 +152,6 @@ export async function deleteProductsByCategoryId(categoryId) {
       removedCount += 1;
     }
   }
+  if (removedCount > 0) persistProducts();
   return removedCount;
 }

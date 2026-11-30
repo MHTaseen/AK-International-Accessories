@@ -2,6 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { FooterSection, ALLOWED_FOOTER_KEYS } from '../models/FooterSection.js';
 import { requireAdmin, adminWriteLimiter } from '../middleware/adminAuth.js';
+import { loadDevData, saveDevData } from '../utils/devJsonStore.js';
 
 const router = Router();
 
@@ -61,11 +62,8 @@ const DEFAULT_FOOTER_SECTIONS = [
   },
 ];
 
-// Development-only in-memory store when MongoDB is not connected
-const devMemorySections = DEFAULT_FOOTER_SECTIONS.map((s) => ({
-  ...s,
-  items: [...s.items],
-}));
+// Persistent local JSON fallback when MongoDB is not connected
+const devMemorySections = loadDevData('footer.json', DEFAULT_FOOTER_SECTIONS);
 
 function isDbConnected() {
   return mongoose.connection.readyState === 1;
@@ -152,6 +150,7 @@ router.put('/:key', adminWriteLimiter, requireAdmin, async (req, res, next) => {
     } else {
       devMemorySections[idx] = updated;
     }
+    saveDevData('footer.json', devMemorySections);
     return res.status(200).json({ section: serializeSection(updated) });
   } catch (err) {
     return next(err);

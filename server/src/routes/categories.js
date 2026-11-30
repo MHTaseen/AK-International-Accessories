@@ -13,11 +13,13 @@ import {
   deleteProductsByCategoryId,
   listAllProductsRaw,
 } from '../services/productStore.js';
+import { loadDevData, saveDevData } from '../utils/devJsonStore.js';
 
 const router = Router();
 
-// Development-only in-memory fallback when MongoDB is not connected yet
-const devMemoryStore = [];
+// Persistent local JSON fallback when MongoDB is not connected yet
+const devMemoryStore = loadDevData('categories.json', []);
+const persistCategories = () => saveDevData('categories.json', devMemoryStore);
 
 function isDbConnected() {
   return mongoose.connection.readyState === 1;
@@ -176,6 +178,7 @@ router.post('/', adminWriteLimiter, requireAdmin, async (req, res, next) => {
       products: [],
     };
     devMemoryStore.push(created);
+    persistCategories();
     return res.status(201).json({ category: serializeCategory(created, [], 0, []) });
   } catch (err) {
     if (err?.code === 11000) {
@@ -253,6 +256,7 @@ router.put('/:id', adminWriteLimiter, requireAdmin, async (req, res, next) => {
       return res.status(409).json({ error: 'Another category with this name already exists.' });
     }
     Object.assign(target, updates);
+    persistCategories();
     const count = await countProductsByCategoryId(id);
     return res.status(200).json({ category: serializeCategory(target, [], count, []) });
   } catch (err) {
@@ -309,6 +313,7 @@ router.delete('/:id', adminWriteLimiter, requireAdmin, async (req, res, next) =>
         deletedProducts += await deleteProductsByCategoryId(sub.id);
       }
     }
+    persistCategories();
     return res.status(200).json({ deletedId: id, deletedProducts });
   } catch (err) {
     return next(err);

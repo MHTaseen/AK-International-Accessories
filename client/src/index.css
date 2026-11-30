@@ -1,25 +1,27 @@
 :root {
-  /* Core Brand Palette */
-  --navy-deep: #050e20;
-  --navy-mid: #0a1b3d;
-  --navy-light: #132c5c;
-  --silver-bright: #e6ecf5;
-  --silver-mid: #bcc7d6;
-  --silver-muted: rgba(203, 213, 225, 0.22);
+  /* Luxury 50/50 Metallic Silver & Deep Burgundy (#660033) Glass Palette */
+  --navy-deep: #240414;
+  --navy-mid: #3a001e;
+  --navy-light: #56002b;
+  --silver-bright: #eceff4;
+  --silver-mid: #5a4650;
+  --silver-muted: rgba(102, 0, 51, 0.16);
   --brand-logo-color: #6a1d1b;
   --burgundy-primary: #660033;
   --burgundy-rich: #660033;
-  --burgundy-deep: #4a0025;
+  --burgundy-deep: #440022;
   --burgundy-glow: rgba(102, 0, 51, 0.36);
   --white-pure: #ffffff;
 
-  /* Glass Surfaces (Frosted Silver-White Glass Bar over Deep Navy Canvas) */
-  --glass-nav-bg: linear-gradient(135deg,
-      rgba(246, 249, 253, 0.86) 0%,
-      rgba(220, 228, 240, 0.74) 55%,
-      rgba(236, 241, 248, 0.82) 100%);
-  --glass-border: rgba(255, 255, 255, 0.55);
-  --glass-highlight: rgba(255, 255, 255, 0.85);
+  /* Frosted Metallic Silver Glass Top Navbar */
+  --glass-nav-bg: linear-gradient(
+    135deg,
+    rgba(248, 249, 252, 0.88) 0%,
+    rgba(222, 226, 234, 0.82) 55%,
+    rgba(238, 240, 245, 0.88) 100%
+  );
+  --glass-border: rgba(102, 0, 51, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.92);
 }
 
 *,
@@ -39,13 +41,13 @@ body,
 
 body {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  color: var(--white-pure);
-  background-color: var(--navy-deep);
+  color: var(--navy-deep);
+  background-color: #d9dde5;
   background-image:
-    radial-gradient(ellipse 65% 45% at 12% 0%, rgba(102, 0, 51, 0.38) 0%, transparent 65%),
-    radial-gradient(ellipse 55% 40% at 88% 8%, rgba(198, 212, 230, 0.16) 0%, transparent 60%),
-    radial-gradient(ellipse 70% 55% at 50% 100%, rgba(19, 44, 92, 0.65) 0%, transparent 72%),
-    linear-gradient(160deg, var(--navy-mid) 0%, var(--navy-deep) 60%, #030916 100%);
+    radial-gradient(ellipse 62% 45% at 8% 14%, rgba(102, 0, 51, 0.18) 0%, transparent 62%),
+    radial-gradient(ellipse 56% 44% at 92% 16%, rgba(255, 255, 255, 0.72) 0%, transparent 60%),
+    radial-gradient(ellipse 68% 52% at 85% 88%, rgba(102, 0, 51, 0.22) 0%, transparent 65%),
+    linear-gradient(155deg, #eceff4 0%, #d8dce4 48%, #c7cdd8 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -82,37 +84,38 @@ body {
   align-items: center;
   justify-content: flex-end;
   gap: 0.4rem;
-  padding: 0.35rem clamp(0.85rem, 2vw, 2rem) 0.15rem;
+  padding: 0.45rem clamp(0.85rem, 2vw, 2rem) 0.15rem;
 }
 
 .home-section-reorder__label {
   font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--silver-mid);
+  font-weight: 700;
+  color: var(--burgundy-primary);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-right: 0.2rem;
 }
 
 .home-section-reorder__btn {
-  height: 24px;
-  padding: 0 0.6rem;
+  height: 25px;
+  padding: 0 0.65rem;
   border-radius: 999px;
-  border: 1px solid rgba(230, 236, 245, 0.28);
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--white-pure);
+  border: 1px solid rgba(102, 0, 51, 0.28);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--burgundy-primary);
   font-family: inherit;
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .home-section-reorder__btn:hover:not(:disabled) {
   background: var(--burgundy-rich);
-  border-color: rgba(255, 255, 255, 0.4);
+  color: var(--white-pure);
+  border-color: var(--burgundy-rich);
 }
 
 .home-section-reorder__btn:disabled {
-  opacity: 0.35;
+  opacity: 0.38;
   cursor: not-allowed;
 }

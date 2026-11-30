@@ -2,9 +2,11 @@ import mongoose from 'mongoose';
 import crypto from 'node:crypto';
 import { User } from '../models/User.js';
 import { hashPassword } from '../utils/authCrypto.js';
+import { loadDevData, saveDevData } from '../utils/devJsonStore.js';
 
-// Development-only in-memory store when MongoDB is not connected
-const devMemoryUsers = [];
+// Persistent local JSON fallback when MongoDB is not connected
+const devMemoryUsers = loadDevData('users.json', []);
+const persistUsers = () => saveDevData('users.json', devMemoryUsers);
 
 function isDbConnected() {
   return mongoose.connection.readyState === 1;
@@ -83,6 +85,7 @@ export async function seedSingleAdmin() {
     resetCodeExpiresAt: null,
     resetCodeAttempts: 0,
   });
+  persistUsers();
   console.info(`[Auth] Single admin account initialized in dev memory (${adminEmail}).`);
 }
 
@@ -145,6 +148,7 @@ export async function createCustomerUser({ name, email, phone, address, password
     resetCodeAttempts: 0,
   };
   devMemoryUsers.push(created);
+  persistUsers();
   return created;
 }
 
@@ -156,5 +160,6 @@ export async function updateUserSecurityFields(userId, fields) {
   const user = devMemoryUsers.find((u) => u.id === userId);
   if (user) {
     Object.assign(user, fields);
+    persistUsers();
   }
 }
