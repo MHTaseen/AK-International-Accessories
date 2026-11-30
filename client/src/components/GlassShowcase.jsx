@@ -396,11 +396,28 @@ const GlassShowcase = memo(function GlassShowcase({
                   onChange={(e) => setDraftCategoryId(e.target.value)}
                 >
                   <option value="">-- Choose Category --</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
+                  {categories
+                    .filter((c) => !c.parentId)
+                    .map((mainCat) => {
+                      const subs = categories.filter((s) => s.parentId === mainCat.id);
+                      if (subs.length === 0) {
+                        return (
+                          <option key={mainCat.id} value={mainCat.id}>
+                            {mainCat.name}
+                          </option>
+                        );
+                      }
+                      return (
+                        <optgroup key={mainCat.id} label={mainCat.name}>
+                          <option value={mainCat.id}>All {mainCat.name}</option>
+                          {subs.map((sub) => (
+                            <option key={sub.id} value={sub.id}>
+                              ↳ {sub.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      );
+                    })}
                 </select>
               </div>
 

@@ -22,7 +22,8 @@ const ProductsPage = memo(function ProductsPage({
   // Add / Edit Product Modal State (Admin-only)
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState(null);
-  const [formCategoryId, setFormCategoryId] = useState('');
+  const [formMainCatId, setFormMainCatId] = useState('');
+  const [formSubCatId, setFormSubCatId] = useState('');
   const [formFields, setFormFields] = useState([]);
   const [formMedia, setFormMedia] = useState([]);
   const [formShowOnHome, setFormShowOnHome] = useState(true);
@@ -31,6 +32,7 @@ const ProductsPage = memo(function ProductsPage({
   // Inline "+ New Category" inside product modal
   const [showInlineNewCat, setShowInlineNewCat] = useState(false);
   const [inlineCatName, setInlineCatName] = useState('');
+  const [inlineAsSubcategory, setInlineAsSubcategory] = useState(false);
   const [creatingCat, setCreatingCat] = useState(false);
 
   const [uploadingFiles, setUploadingFiles] = useState(false);
@@ -93,28 +95,49 @@ const ProductsPage = memo(function ProductsPage({
     return () => document.removeEventListener('keydown', onKey);
   }, [modalOpen]);
 
+  const topLevelCategories = categories.filter((c) => !c.parentId);
+  const subcategoriesForSelectedMain = formMainCatId
+    ? categories.filter((c) => c.parentId === formMainCatId)
+    : [];
+  const effectiveCategoryId = formSubCatId || formMainCatId;
+
+  const resolveMainAndSub = (catId) => {
+    if (!catId) return { mainId: '', subId: '' };
+    const found = categories.find((c) => c.id === catId);
+    if (!found) return { mainId: '', subId: '' };
+    if (found.parentId) return { mainId: found.parentId, subId: found.id };
+    return { mainId: found.id, subId: '' };
+  };
+
   const openAddModal = () => {
     setEditingProductId(null);
-    setFormCategoryId(selectedCategoryId || categories[0]?.id || '');
+    const initialTarget = selectedCategoryId || topLevelCategories[0]?.id || '';
+    const { mainId, subId } = resolveMainAndSub(initialTarget);
+    setFormMainCatId(mainId);
+    setFormSubCatId(subId);
     setFormFields([]); // Strictly NO initial/inbuilt fields
     setFormMedia([]);
     setFormShowOnHome(true);
     setFormHidden(false);
     setShowInlineNewCat(false);
     setInlineCatName('');
+    setInlineAsSubcategory(false);
     setModalError('');
     setModalOpen(true);
   };
 
   const openEditModal = (product) => {
     setEditingProductId(product.id);
-    setFormCategoryId(product.categoryId || '');
+    const { mainId, subId } = resolveMainAndSub(product.categoryId || '');
+    setFormMainCatId(mainId);
+    setFormSubCatId(subId);
     setFormFields(product.fields.map((f) => ({ label: f.label, value: f.value })));
     setFormMedia(product.media.map((m) => ({ ...m })));
     setFormShowOnHome(product.showOnHome !== false);
     setFormHidden(Boolean(product.hidden));
     setShowInlineNewCat(false);
     setInlineCatName('');
+    setInlineAsSubcategory(false);
     setModalError('');
     setModalOpen(true);
   };
@@ -143,6 +166,7 @@ const ProductsPage = memo(function ProductsPage({
     setCreatingCat(true);
     setModalError('');
     try {
+      const parentId = inlineAsSubcategory && formMainCatId ? formMainCatId : null;
       const res = await fetch('/api/categories', {
         method: 'POST',
         headers: {
@@ -150,7 +174,12 @@ const ProductsPage = memo(function ProductsPage({
           'X-Requested-With': 'XMLHttpRequest',
         },
         credentials: 'same-origin',
-        body: JSON.stringify({ name: trimmed, visibleOnHome: true }),
+        body: JSON.stringify({
+          name: trimmed,
+          parentId,
+          visibleInNavbar: true,
+          visibleOnHome: true,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -159,8 +188,15 @@ const ProductsPage = memo(function ProductsPage({
       }
       if (data.category) {
         setCategories((prev) => [...prev, data.category]);
-        setFormCategoryId(data.category.id);
+        if (data.category.parentId) {
+          setFormMainCatId(data.category.parentId);
+          setFormSubCatId(data.category.id);
+        } else {
+          setFormMainCatId(data.category.id);
+          setFormSubCatId('');
+        }
         setInlineCatName('');
+        setInlineAsSubcategory(false);
         setShowInlineNewCat(false);
         onDataChanged?.();
       }
@@ -211,7 +247,7 @@ const ProductsPage = memo(function ProductsPage({
 
   const handleSaveProduct = async (event) => {
     event.preventDefault();
-    if (!formCategoryId) {
+    if (!effectiveCategoryId) {
       setModalError('Please choose a category or create a new one.');
       return;
     }
@@ -232,7 +268,7 @@ const ProductsPage = memo(function ProductsPage({
     setModalError('');
     try {
       const payload = {
-        categoryId: formCategoryId,
+        categoryId: effectiveCategoryId,
         fields: formFields.map((f) => ({
           label: f.label.trim(),
           value: f.value.trim(),
@@ -589,11 +625,11 @@ const ProductsPage = memo(function ProductsPage({
               </button>
             </div>
 
-            {/* Category (Only Built-in Field) */}
+            {/* Category (Main Category -> Optional Subcategory inside it) */}
             <div className="product-modal__section">
               <div className="product-modal__section-head">
                 <label className="product-modal__label" htmlFor="product-category-select">
-                  Category (Required)
+                  Main Category (Required)
                 </label>
                 <button
                   type="button"
@@ -610,37 +646,83 @@ const ProductsPage = memo(function ProductsPage({
               <select
                 id="product-category-select"
                 className="product-modal__select"
-                value={formCategoryId}
-                onChange={(e) => setFormCategoryId(e.target.value)}
+                value={formMainCatId}
+                onChange={(e) => {
+                  setFormMainCatId(e.target.value);
+                  setFormSubCatId('');
+                }}
                 required
               >
-                <option value="">-- Choose a category --</option>
-                {categories.map((cat) => (
+                <option value="">-- Choose a main category --</option>
+                {topLevelCategories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.name}
                   </option>
                 ))}
               </select>
 
-              {showInlineNewCat && (
-                <div className="product-modal__inline-cat">
-                  <input
-                    type="text"
-                    className="product-modal__input"
-                    placeholder="New category name (also added to Categories page)"
-                    value={inlineCatName}
-                    onChange={(e) => setInlineCatName(e.target.value)}
-                    maxLength={50}
-                    autoComplete="off"
-                  />
-                  <button
-                    type="button"
-                    className="product-modal__inline-create"
-                    onClick={handleCreateInlineCategory}
-                    disabled={creatingCat}
+              {subcategoriesForSelectedMain.length > 0 && (
+                <>
+                  <label
+                    className="product-modal__label"
+                    htmlFor="product-subcategory-select"
                   >
-                    {creatingCat ? 'Creating...' : 'Create'}
-                  </button>
+                    Subcategory (Inside{' '}
+                    {topLevelCategories.find((c) => c.id === formMainCatId)?.name})
+                  </label>
+                  <select
+                    id="product-subcategory-select"
+                    className="product-modal__select"
+                    value={formSubCatId}
+                    onChange={(e) => setFormSubCatId(e.target.value)}
+                  >
+                    <option value="">
+                      -- Direct in{' '}
+                      {topLevelCategories.find((c) => c.id === formMainCatId)?.name} --
+                    </option>
+                    {subcategoriesForSelectedMain.map((sub) => (
+                      <option key={sub.id} value={sub.id}>
+                        {sub.name}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+
+              {showInlineNewCat && (
+                <div className="product-modal__inline-wrap">
+                  <div className="product-modal__inline-cat">
+                    <input
+                      type="text"
+                      className="product-modal__input"
+                      placeholder="New category or subcategory name"
+                      value={inlineCatName}
+                      onChange={(e) => setInlineCatName(e.target.value)}
+                      maxLength={50}
+                      autoComplete="off"
+                    />
+                    <button
+                      type="button"
+                      className="product-modal__inline-create"
+                      onClick={handleCreateInlineCategory}
+                      disabled={creatingCat}
+                    >
+                      {creatingCat ? 'Creating...' : 'Create'}
+                    </button>
+                  </div>
+                  {formMainCatId && (
+                    <label className="product-modal__checkbox">
+                      <input
+                        type="checkbox"
+                        checked={inlineAsSubcategory}
+                        onChange={(e) => setInlineAsSubcategory(e.target.checked)}
+                      />
+                      <span>
+                        Create as subcategory inside{' '}
+                        {topLevelCategories.find((c) => c.id === formMainCatId)?.name}
+                      </span>
+                    </label>
+                  )}
                 </div>
               )}
             </div>

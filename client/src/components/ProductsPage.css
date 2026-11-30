@@ -501,6 +501,12 @@
   display: none;
 }
 
+.product-modal__inline-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 .product-modal__inline-cat {
   display: flex;
   gap: 0.5rem;

@@ -46,18 +46,16 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
               subcategoryName: '',
             }));
 
-          // Products in any Home-permitted subcategory inside this main category
-          const subProducts = (category.subcategories || [])
-            .filter((sub) => sub.visibleOnHome !== false)
-            .flatMap((sub) =>
-              (sub.products || [])
-                .filter((p) => p.showOnHome !== false && !p.hidden)
-                .map((p) => ({
-                  ...p,
-                  categoryName: `${category.name} / ${sub.name}`,
-                  subcategoryName: sub.name,
-                }))
-            );
+          // Products in any subcategory inside this main category that are permitted on Home
+          const subProducts = (category.subcategories || []).flatMap((sub) =>
+            (sub.products || [])
+              .filter((p) => p.showOnHome !== false && !p.hidden)
+              .map((p) => ({
+                ...p,
+                categoryName: `${category.name} / ${sub.name}`,
+                subcategoryName: sub.name,
+              }))
+          );
 
           const homeProducts = [...directProducts, ...subProducts];
 
