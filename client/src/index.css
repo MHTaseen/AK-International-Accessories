@@ -56,4 +56,17 @@ body {
   position: relative;
   min-height: 100vh;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header-stack {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+}
+
+.app-shell > main {
+  flex: 1;
 }

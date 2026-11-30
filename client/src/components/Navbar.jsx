@@ -1,11 +1,21 @@
 import { memo } from 'react';
 import akLogo from '../assets/ak-logo.png';
+import { useAuth } from '../context/AuthContext.jsx';
 import './Navbar.css';
 
-const Navbar = memo(function Navbar() {
+const Navbar = memo(function Navbar({ activePage = 'home', onNavigate }) {
+  const { user, isAdmin, openAuthModal, logout } = useAuth();
+
   const handleSubmit = (event) => {
     event.preventDefault();
   };
+
+  const handleBrandClick = (event) => {
+    event.preventDefault();
+    onNavigate?.('home');
+  };
+
+  const firstName = user?.name ? user.name.split(' ')[0] : '';
 
   return (
     <header className="glass-navbar" role="banner">
@@ -14,6 +24,7 @@ const Navbar = memo(function Navbar() {
           href="/"
           className="glass-navbar__brand"
           aria-label="AK iNTERNATIONAL Home"
+          onClick={handleBrandClick}
         >
           <img
             src={akLogo}
@@ -73,7 +84,45 @@ const Navbar = memo(function Navbar() {
         </form>
 
         <nav className="glass-navbar__actions" aria-label="Primary actions">
-          <button type="button" className="glass-navbar__action-btn">
+          {isAdmin && (
+            <button
+              type="button"
+              className={`glass-navbar__action-btn glass-navbar__categories-btn${
+                activePage === 'categories' ? ' is-active' : ''
+              }`}
+              onClick={() =>
+                onNavigate?.(activePage === 'categories' ? 'home' : 'categories')
+              }
+            >
+              <svg
+                className="glass-navbar__action-icon"
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 6h16" />
+                <path d="M4 12h16" />
+                <path d="M4 18h10" />
+              </svg>
+              <span>Categories</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className={`glass-navbar__action-btn glass-navbar__nav-toggle${
+              activePage === 'products' ? ' is-active' : ''
+            }`}
+            onClick={() =>
+              onNavigate?.(activePage === 'products' ? 'home' : 'products')
+            }
+          >
             <svg
               className="glass-navbar__action-icon"
               width="17"
@@ -94,24 +143,59 @@ const Navbar = memo(function Navbar() {
             <span>Products</span>
           </button>
 
-          <button type="button" className="glass-navbar__action-btn">
-            <svg
-              className="glass-navbar__action-icon"
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+          {user ? (
+            <div className="glass-navbar__account-group">
+              <span className="glass-navbar__user-pill" title={user.email}>
+                <svg
+                  className="glass-navbar__action-icon"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+                </svg>
+                <span>{firstName}</span>
+                {isAdmin && <span className="glass-navbar__admin-badge">Admin</span>}
+              </span>
+              <button
+                type="button"
+                className="glass-navbar__action-btn glass-navbar__signout-btn"
+                onClick={logout}
+              >
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="glass-navbar__action-btn"
+              onClick={() => openAuthModal('signin')}
             >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
-            </svg>
-            <span>Register/ Sign In</span>
-          </button>
+              <svg
+                className="glass-navbar__action-icon"
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+              </svg>
+              <span>Register/ Sign In</span>
+            </button>
+          )}
 
           <button type="button" className="glass-navbar__action-btn">
             <svg

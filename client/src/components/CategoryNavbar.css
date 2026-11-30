@@ -1,9 +1,6 @@
 .category-navbar {
-  position: fixed;
-  top: 76px;
-  left: 0;
-  right: 0;
-  z-index: 990;
+  position: relative;
+  width: 100%;
   min-height: 48px;
   background: linear-gradient(
     135deg,
@@ -113,6 +110,7 @@
   transform: rotate(180deg);
 }
 
+.category-navbar__edit-btn,
 .category-navbar__remove-btn {
   display: inline-flex;
   align-items: center;
@@ -128,6 +126,15 @@
   line-height: 1;
   cursor: pointer;
   transition: background 150ms ease, transform 150ms ease;
+}
+
+.category-navbar__edit-btn {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.category-navbar__edit-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.08);
 }
 
 .category-navbar__remove-btn:hover {
@@ -379,16 +386,7 @@
 }
 
 @media (max-width: 900px) {
-  .category-navbar {
-    top: 116px;
-  }
-
   .category-navbar__inner {
-    padding: 0.35rem 1rem;
-  }
-
-  .category-popover {
-    top: 170px;
-    right: 1rem;
+    padding: 0.35rem 0.85rem;
   }
 }

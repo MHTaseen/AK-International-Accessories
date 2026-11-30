@@ -58,7 +58,8 @@ export function applySecurityMiddleware(app) {
           scriptSrc: ["'self'"],
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-          imgSrc: ["'self'", 'data:'],
+          imgSrc: ["'self'", 'data:', 'blob:'],
+          mediaSrc: ["'self'", 'blob:'],
           connectSrc: ["'self'"],
           frameAncestors: ["'none'"],
           objectSrc: ["'none'"],
@@ -104,17 +105,20 @@ export function applySecurityMiddleware(app) {
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Admin-Key'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Requested-With'],
       maxAge: 600,
     })
   );
 
-  // Global rate limiter
+  // Global API rate limiter (protects against floods while allowing normal browsing & media loads)
+  const isProd = process.env.NODE_ENV === 'production';
+  const defaultMax = isProd ? 600 : 2000;
   const apiLimiter = rateLimit({
     windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
-    max: Number(process.env.RATE_LIMIT_MAX) || 100,
+    max: Number(process.env.RATE_LIMIT_MAX) || defaultMax,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
+    skip: (req) => req.path.startsWith('/uploads/') || req.path === '/auth/me',
     message: { error: 'Too many requests. Please try again later.' },
   });
   app.use('/api', apiLimiter);

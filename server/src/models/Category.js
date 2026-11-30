@@ -41,6 +41,10 @@ const categorySchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    visibleOnHome: {
+      type: Boolean,
+      default: true,
+    },
     products: {
       type: [categoryProductSchema],
       default: [],

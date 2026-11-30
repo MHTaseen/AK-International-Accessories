@@ -1,29 +1,33 @@
 import { memo, useCallback, useEffect, useState } from 'react';
-import { useAdmin } from '../context/AdminContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import './FeatureStrip.css';
 
 const DEFAULT_BOXES = [
   {
     slot: 0,
     icon: 'truck',
+    customIcon: '',
     title: 'Fast Delivery',
     subtitle: 'INSIDE DHAKA ৳80 • OUTSIDE ৳120',
   },
   {
     slot: 1,
     icon: 'shield',
+    customIcon: '',
     title: 'Secure Payment',
     subtitle: '100% SECURE TRANSACTION',
   },
   {
     slot: 2,
     icon: 'return',
+    customIcon: '',
     title: '7 Days Return',
     subtitle: 'EASY RETURN POLICY',
   },
   {
     slot: 3,
     icon: 'headset',
+    customIcon: '',
     title: '24/7 Support',
     subtitle: 'DEDICATED ASSISTANCE',
   },
@@ -43,6 +47,59 @@ const ICON_OPTIONS = [
   { id: 'phone', label: 'Devices' },
   { id: 'package', label: 'Package' },
 ];
+
+const ALLOWED_UPLOAD_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+/**
+ * Safely decodes and resizes a local raster image file to a crisp 128x128 PNG data URL
+ * via an offscreen canvas (re-encodes cleanly and keeps payload tiny for instant loading).
+ */
+function resizeIconFileToPngDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (!ALLOWED_UPLOAD_TYPES.has(file.type)) {
+      reject(new Error('Please choose a PNG, JPEG, or WebP image.'));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      reject(new Error('Image file must be smaller than 5 MB.'));
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const size = 128;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, size, size);
+
+        const scale = Math.min(size / img.width, size / img.height);
+        const drawW = Math.round(img.width * scale);
+        const drawH = Math.round(img.height * scale);
+        const dx = Math.round((size - drawW) / 2);
+        const dy = Math.round((size - drawH) / 2);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        resolve(dataUrl);
+      } catch {
+        reject(new Error('Failed to process the selected image.'));
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Selected file is not a valid image.'));
+    };
+    img.src = objectUrl;
+  });
+}
 
 function FeatureIcon({ name, size = 22 }) {
   const props = {
@@ -159,13 +216,14 @@ function FeatureIcon({ name, size = 22 }) {
 }
 
 const FeatureStrip = memo(function FeatureStrip() {
-  const { isAdmin, adminKey } = useAdmin();
+  const { isAdmin } = useAuth();
   const [boxes, setBoxes] = useState(DEFAULT_BOXES);
 
   const [editingSlot, setEditingSlot] = useState(null);
   const [editTitle, setEditTitle] = useState('');
   const [editSubtitle, setEditSubtitle] = useState('');
   const [editIcon, setEditIcon] = useState('truck');
+  const [editCustomIcon, setEditCustomIcon] = useState('');
   const [saveError, setSaveError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -206,7 +264,22 @@ const FeatureStrip = memo(function FeatureStrip() {
     setEditTitle(box.title);
     setEditSubtitle(box.subtitle);
     setEditIcon(box.icon);
+    setEditCustomIcon(box.customIcon || '');
     setSaveError('');
+  };
+
+  const handleDeviceIconChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setSaveError('');
+    try {
+      const dataUrl = await resizeIconFileToPngDataUrl(file);
+      setEditCustomIcon(dataUrl);
+    } catch (err) {
+      setSaveError(err.message || 'Could not load icon image.');
+    }
   };
 
   const handleSave = async (event) => {
@@ -224,13 +297,14 @@ const FeatureStrip = memo(function FeatureStrip() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'X-Admin-Key': adminKey,
+          'X-Requested-With': 'XMLHttpRequest',
         },
         credentials: 'same-origin',
         body: JSON.stringify({
           title: trimmedTitle,
           subtitle: editSubtitle.trim(),
           icon: editIcon,
+          customIcon: editCustomIcon,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -257,7 +331,18 @@ const FeatureStrip = memo(function FeatureStrip() {
         {boxes.map((box) => (
           <div key={box.slot} className="feature-box">
             <div className="feature-box__icon-tile">
-              <FeatureIcon name={box.icon} size={22} />
+              {box.customIcon ? (
+                <img
+                  src={box.customIcon}
+                  alt=""
+                  className="feature-box__custom-icon"
+                  width="30"
+                  height="30"
+                  decoding="async"
+                />
+              ) : (
+                <FeatureIcon name={box.icon} size={22} />
+              )}
             </div>
 
             <div className="feature-box__text">
@@ -351,16 +436,51 @@ const FeatureStrip = memo(function FeatureStrip() {
             </div>
 
             <div className="feature-modal__field">
-              <span className="feature-modal__label">Select Icon</span>
+              <span className="feature-modal__label">Upload Icon from Device (PNG / JPG / WebP)</span>
+              <div className="feature-modal__upload-row">
+                <label className="feature-modal__upload-btn">
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleDeviceIconChange}
+                    className="feature-modal__file-input"
+                  />
+                  <span>Choose Image</span>
+                </label>
+
+                {editCustomIcon && (
+                  <div className="feature-modal__preview">
+                    <img
+                      src={editCustomIcon}
+                      alt="Uploaded icon preview"
+                      className="feature-modal__preview-img"
+                    />
+                    <button
+                      type="button"
+                      className="feature-modal__clear-icon"
+                      onClick={() => setEditCustomIcon('')}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="feature-modal__field">
+              <span className="feature-modal__label">Or Pick a Built-In Icon</span>
               <div className="feature-modal__icons">
                 {ICON_OPTIONS.map((option) => (
                   <button
                     key={option.id}
                     type="button"
                     className={`feature-modal__icon-choice${
-                      editIcon === option.id ? ' is-selected' : ''
+                      !editCustomIcon && editIcon === option.id ? ' is-selected' : ''
                     }`}
-                    onClick={() => setEditIcon(option.id)}
+                    onClick={() => {
+                      setEditIcon(option.id);
+                      setEditCustomIcon('');
+                    }}
                     title={option.label}
                     aria-label={option.label}
                   >

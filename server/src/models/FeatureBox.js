@@ -43,6 +43,11 @@ const featureBoxSchema = new mongoose.Schema(
       enum: ALLOWED_FEATURE_ICONS,
       default: 'star',
     },
+    customIcon: {
+      type: String,
+      default: '',
+      maxlength: 220000,
+    },
   },
   {
     timestamps: true,

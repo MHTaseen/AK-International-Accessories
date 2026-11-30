@@ -1,51 +1,71 @@
-import crypto from 'node:crypto';
 import rateLimit from 'express-rate-limit';
+import {
+  SESSION_COOKIE_NAME,
+  parseCookies,
+  verifySessionToken,
+} from '../utils/authCrypto.js';
+import { findUserById, serializePublicUser } from '../services/userStore.js';
 
 /**
- * Constant-time string comparison to prevent timing side-channel attacks.
+ * Verifies the HttpOnly signed session cookie and attaches `req.user` if valid.
+ * Validates `tokenVersion` against the stored user so revoked sessions fail immediately.
  */
-function safeEqual(a, b) {
-  const bufA = Buffer.from(String(a), 'utf8');
-  const bufB = Buffer.from(String(b), 'utf8');
-  if (bufA.length !== bufB.length) {
-    // Still run timingSafeEqual on equal-length dummy buffers to avoid length leak
-    crypto.timingSafeEqual(bufA, Buffer.alloc(bufA.length));
-    return false;
+export async function resolveSessionUser(req) {
+  const cookies = parseCookies(req.headers.cookie);
+  const token = cookies[SESSION_COOKIE_NAME];
+  if (!token) return null;
+
+  const payload = verifySessionToken(token);
+  if (!payload) return null;
+
+  const user = await findUserById(payload.sub);
+  if (!user) return null;
+
+  if ((user.tokenVersion ?? 0) !== (payload.tv ?? 0)) {
+    return null;
   }
-  return crypto.timingSafeEqual(bufA, bufB);
+
+  return user;
 }
 
 /**
- * Temporary admin privilege gate until full JWT/HTTP-only cookie RBAC is added.
- * Requires `X-Admin-Key` header matching `process.env.ADMIN_API_KEY`.
+ * Defense-in-depth CSRF check for state-changing requests (paired with SameSite=Strict cookie).
  */
-export function requireAdmin(req, res, next) {
-  const isProd = process.env.NODE_ENV === 'production';
-  const configuredKey = process.env.ADMIN_API_KEY;
-
-  if (!configuredKey) {
-    if (isProd) {
-      return res.status(503).json({ error: 'Admin authentication is not configured.' });
-    }
-    // Development-only fallback key (never allowed in production)
-    const devKey = 'ak-dev-admin';
-    const provided = req.get('X-Admin-Key') || '';
-    if (!provided || !safeEqual(provided, devKey)) {
-      return res.status(403).json({ error: 'Admin privilege required.' });
-    }
-    return next();
+export function requireCsrfHeader(req, res, next) {
+  const xrw = req.get('X-Requested-With');
+  if (xrw !== 'XMLHttpRequest') {
+    return res.status(403).json({ error: 'Invalid request origin header.' });
   }
-
-  const provided = req.get('X-Admin-Key') || '';
-  if (!provided || !safeEqual(provided, configuredKey)) {
-    return res.status(403).json({ error: 'Admin privilege required.' });
-  }
-
   return next();
 }
 
 /**
- * Stricter rate limiter for admin write & auth-verification endpoints.
+ * Requires an authenticated session belonging strictly to the SINGLE admin account.
+ */
+export async function requireAdmin(req, res, next) {
+  try {
+    if (req.get('X-Requested-With') !== 'XMLHttpRequest') {
+      return res.status(403).json({ error: 'Invalid request origin header.' });
+    }
+
+    const user = await resolveSessionUser(req);
+    if (!user) {
+      return res.status(401).json({ error: 'Authentication required.' });
+    }
+
+    if (user.role !== 'admin') {
+      return res.status(403).json({ error: 'Admin privilege required.' });
+    }
+
+    req.user = serializePublicUser(user);
+    return next();
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * Stricter rate limiter for admin write endpoints.
  */
 export const adminWriteLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

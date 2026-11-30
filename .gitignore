@@ -17,6 +17,7 @@ client/.env.*
 # Build outputs
 client/dist/
 server/dist/
+server/uploads/
 
 # Logs & OS
 *.log

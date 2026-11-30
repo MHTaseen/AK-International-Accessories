@@ -1,6 +1,6 @@
 .glass-showcase {
   width: 100%;
-  padding: calc(76px + 48px + 1.75rem) 1.5rem 2.25rem;
+  padding: 1.5rem clamp(0.85rem, 2vw, 2rem) 2rem;
 }
 
 .glass-showcase__grid {
@@ -9,9 +9,7 @@
   grid-template-rows: 1fr 1fr;
   gap: 1.25rem;
   width: 100%;
-  max-width: 1440px;
   height: clamp(390px, 58vh, 560px);
-  margin: 0 auto;
 }
 
 .glass-panel {
@@ -95,7 +93,7 @@
 
 @media (max-width: 900px) {
   .glass-showcase {
-    padding: calc(116px + 48px + 1.5rem) 1rem 2rem;
+    padding: 1.25rem 0.85rem 1.75rem;
   }
 
   .glass-showcase__grid {
