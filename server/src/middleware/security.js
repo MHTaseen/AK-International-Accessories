@@ -60,6 +60,7 @@ export function applySecurityMiddleware(app) {
           fontSrc: ["'self'", 'https://fonts.gstatic.com'],
           imgSrc: ["'self'", 'data:', 'blob:'],
           mediaSrc: ["'self'", 'blob:'],
+          frameSrc: ["'self'", 'https://maps.google.com', 'https://www.google.com'],
           connectSrc: ["'self'"],
           frameAncestors: ["'none'"],
           objectSrc: ["'none'"],

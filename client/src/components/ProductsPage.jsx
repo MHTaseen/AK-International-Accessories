@@ -1,14 +1,19 @@
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
+import { buildAdminProductWhatsAppUrl } from '../utils/whatsapp.js';
 import './ProductsPage.css';
 
 const ProductsPage = memo(function ProductsPage({
   onBackHome,
   selectedCategoryId = null,
   onClearCategoryFilter,
+  onOpenProduct,
   onDataChanged,
+  whatsappNumber = '',
 }) {
   const { isAdmin } = useAuth();
+  const { bookProduct } = useCart();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -398,7 +403,18 @@ const ProductsPage = memo(function ProductsPage({
                   key={product.id}
                   className={`product-card${product.hidden ? ' is-hidden-product' : ''}`}
                 >
-                  <div className="product-card__media">
+                  <div
+                    className="product-card__media product-card__media--clickable"
+                    onClick={() => onOpenProduct?.(product.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOpenProduct?.(product.id);
+                      }
+                    }}
+                  >
                     {primaryMedia?.kind === 'image' ? (
                       <img
                         src={primaryMedia.url}
@@ -484,6 +500,24 @@ const ProductsPage = memo(function ProductsPage({
                         ))}
                       </div>
                     )}
+
+                    <div className="product-card__client-actions">
+                      <button
+                        type="button"
+                        className="product-card__book-btn"
+                        onClick={() => bookProduct(product)}
+                      >
+                        Book / Cart
+                      </button>
+                      <a
+                        href={buildAdminProductWhatsAppUrl(product, whatsappNumber)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="product-card__wa-btn"
+                      >
+                        WhatsApp
+                      </a>
+                    </div>
 
                     {isAdmin && (
                       <div className="product-card__admin-actions">

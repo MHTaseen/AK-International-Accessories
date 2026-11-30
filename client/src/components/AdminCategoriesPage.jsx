@@ -11,7 +11,9 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newName, setNewName] = useState('');
-  const [newVisible, setNewVisible] = useState(true);
+  const [newParentId, setNewParentId] = useState('');
+  const [newVisibleNavbar, setNewVisibleNavbar] = useState(true);
+  const [newVisibleHome, setNewVisibleHome] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [editingName, setEditingName] = useState('');
   const [deleteWarningCat, setDeleteWarningCat] = useState(null);
@@ -57,6 +59,10 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
 
   if (!isAdmin) return null;
 
+  const topLevelCategories = categories.filter((c) => !c.parentId);
+  const getParentName = (parentId) =>
+    categories.find((c) => c.id === parentId)?.name || '';
+
   const handleAddCategory = async (event) => {
     event.preventDefault();
     const trimmed = newName.trim();
@@ -75,7 +81,12 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
           'X-Requested-With': 'XMLHttpRequest',
         },
         credentials: 'same-origin',
-        body: JSON.stringify({ name: trimmed, visibleOnHome: newVisible }),
+        body: JSON.stringify({
+          name: trimmed,
+          parentId: newParentId || null,
+          visibleInNavbar: newVisibleNavbar,
+          visibleOnHome: newVisibleHome,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -87,7 +98,9 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
         onCategoriesChanged?.();
       }
       setNewName('');
-      setNewVisible(true);
+      setNewParentId('');
+      setNewVisibleNavbar(true);
+      setNewVisibleHome(true);
     } catch {
       setError('Unable to reach server.');
     } finally {
@@ -95,7 +108,7 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
     }
   };
 
-  const handleToggleVisibility = async (category) => {
+  const handleToggleFlag = async (category, field) => {
     setError('');
     try {
       const res = await fetch(`/api/categories/${encodeURIComponent(category.id)}`, {
@@ -105,11 +118,11 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
           'X-Requested-With': 'XMLHttpRequest',
         },
         credentials: 'same-origin',
-        body: JSON.stringify({ visibleOnHome: !category.visibleOnHome }),
+        body: JSON.stringify({ [field]: !category[field] }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || 'Could not update visibility.');
+        setError(data.error || 'Could not update category.');
         return;
       }
       if (data.category) {
@@ -188,6 +201,7 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
           setDeleteWarningCat({
             ...target,
             productCount: data.productCount ?? target.productCount,
+            subcategoryCount: data.subcategoryCount ?? 0,
           });
         }
         return;
@@ -196,7 +210,9 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
         setError(data.error || 'Could not delete category.');
         return;
       }
-      setCategories((prev) => prev.filter((c) => c.id !== categoryId));
+      setCategories((prev) =>
+        prev.filter((c) => c.id !== categoryId && c.parentId !== categoryId)
+      );
       setDeleteWarningCat(null);
       onCategoriesChanged?.();
     } catch {
@@ -207,9 +223,14 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
   };
 
   const handleDeleteClick = (category) => {
-    const count = category.productCount ?? category.products?.length ?? 0;
-    if (count > 0) {
-      setDeleteWarningCat({ ...category, productCount: count });
+    const count = category.productCount ?? 0;
+    const subCount = categories.filter((c) => c.parentId === category.id).length;
+    if (count > 0 || subCount > 0) {
+      setDeleteWarningCat({
+        ...category,
+        productCount: count,
+        subcategoryCount: subCount,
+      });
       return;
     }
     executeDelete(category.id, false);
@@ -222,7 +243,7 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
           <div>
             <h1 className="admin-cats__title">Manage Categories</h1>
             <p className="admin-cats__subtitle">
-              Create, rename, show/hide, or delete categories. Click any category to manage its products on the Products page.
+              Create categories and nested subcategories, choose which ones appear in the Nav Bar or Home page, and click any category to manage its products.
             </p>
           </div>
           <button
@@ -239,21 +260,47 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
             <input
               type="text"
               className="admin-cats__input"
-              placeholder="Enter new category name (e.g. iPhone, Chargers, Earbuds)"
+              placeholder="Category or subcategory name (e.g. iPhone, MagSafe Cases)"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               maxLength={50}
               autoComplete="off"
               required
             />
+
+            <select
+              className="admin-cats__input"
+              style={{ maxWidth: '240px' }}
+              value={newParentId}
+              onChange={(e) => setNewParentId(e.target.value)}
+              aria-label="Parent category (optional)"
+            >
+              <option value="">Top-Level Category</option>
+              {topLevelCategories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  Inside: {c.name}
+                </option>
+              ))}
+            </select>
+
             <label className="admin-cats__checkbox-label">
               <input
                 type="checkbox"
-                checked={newVisible}
-                onChange={(e) => setNewVisible(e.target.checked)}
+                checked={newVisibleNavbar}
+                onChange={(e) => setNewVisibleNavbar(e.target.checked)}
               />
-              <span>Display on Home page</span>
+              <span>Show in Nav Bar</span>
             </label>
+
+            <label className="admin-cats__checkbox-label">
+              <input
+                type="checkbox"
+                checked={newVisibleHome}
+                onChange={(e) => setNewVisibleHome(e.target.checked)}
+              />
+              <span>Show on Home</span>
+            </label>
+
             <button
               type="submit"
               className="admin-cats__primary-btn"
@@ -274,7 +321,7 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
           <div className="admin-cats__list-header">
             <h2>All Categories ({categories.length})</h2>
             <span className="admin-cats__hint">
-              Click a category name to open its products on the Products page.
+              Click any category name to open its products on the Products page.
             </span>
           </div>
 
@@ -287,7 +334,11 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
           ) : (
             <div className="admin-cats__items">
               {categories.map((category) => {
-                const count = category.productCount ?? category.products?.length ?? 0;
+                const count = category.productCount ?? 0;
+                const parentLabel = category.parentId
+                  ? getParentName(category.parentId)
+                  : '';
+
                 return (
                   <div key={category.id} className="admin-cats__item">
                     <div className="admin-cats__item-main">
@@ -327,17 +378,27 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
                             onClick={() => onOpenCategoryProducts?.(category.id)}
                             title={`Open ${category.name} products`}
                           >
-                            <span>{category.name}</span>
+                            <span>
+                              {parentLabel ? `${parentLabel} / ` : ''}
+                              {category.name}
+                            </span>
                             <span className="admin-cats__name-arrow" aria-hidden="true">
                               →
                             </span>
                           </button>
                           <span
                             className={`admin-cats__badge${
-                              category.visibleOnHome ? ' is-visible' : ' is-hidden'
+                              category.visibleInNavbar !== false ? ' is-visible' : ' is-hidden'
                             }`}
                           >
-                            {category.visibleOnHome ? 'Visible on Home' : 'Hidden from Home'}
+                            {category.visibleInNavbar !== false ? 'In Nav Bar' : 'Hidden in Nav'}
+                          </span>
+                          <span
+                            className={`admin-cats__badge${
+                              category.visibleOnHome !== false ? ' is-visible' : ' is-hidden'
+                            }`}
+                          >
+                            {category.visibleOnHome !== false ? 'On Home' : 'Hidden on Home'}
                           </span>
                           <span className="admin-cats__product-count">
                             {count} {count === 1 ? 'product' : 'products'}
@@ -351,9 +412,16 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
                         <button
                           type="button"
                           className="admin-cats__small-btn"
-                          onClick={() => handleToggleVisibility(category)}
+                          onClick={() => handleToggleFlag(category, 'visibleInNavbar')}
                         >
-                          {category.visibleOnHome ? 'Hide from Home' : 'Show on Home'}
+                          {category.visibleInNavbar !== false ? 'Hide in Nav' : 'Show in Nav'}
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-cats__small-btn"
+                          onClick={() => handleToggleFlag(category, 'visibleOnHome')}
+                        >
+                          {category.visibleOnHome !== false ? 'Hide Home' : 'Show Home'}
                         </button>
                         <button
                           type="button"
@@ -379,7 +447,7 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
         </div>
       </div>
 
-      {/* Warning Pop-up Modal when Deleting a Category That Contains Products */}
+      {/* Warning Pop-up Modal when Deleting a Category With Products or Subcategories */}
       {deleteWarningCat && (
         <div
           className="admin-cats__modal-backdrop"
@@ -392,15 +460,17 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
         >
           <div className="admin-cats__warning-modal">
             <h3 id="delete-cat-warning-title" className="admin-cats__warning-title">
-              Warning: Category Contains Products
+              Warning: Category Is Not Empty
             </h3>
             <p className="admin-cats__warning-text">
-              <strong>{deleteWarningCat.name}</strong> currently has{' '}
-              <strong>
-                {deleteWarningCat.productCount}{' '}
-                {deleteWarningCat.productCount === 1 ? 'product' : 'products'}
-              </strong>{' '}
-              inside it. Deleting this category will permanently remove the category and all products under it.
+              <strong>{deleteWarningCat.name}</strong> contains{' '}
+              <strong>{deleteWarningCat.productCount || 0} product(s)</strong>
+              {deleteWarningCat.subcategoryCount > 0 && (
+                <>
+                  {' '}and <strong>{deleteWarningCat.subcategoryCount} subcategory(ies)</strong>
+                </>
+              )}
+              . Deleting this category will permanently remove everything inside it. Are you sure?
             </p>
             <div className="admin-cats__warning-actions">
               <button
@@ -417,7 +487,7 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
                 onClick={() => executeDelete(deleteWarningCat.id, true)}
                 disabled={busy}
               >
-                {busy ? 'Deleting...' : 'Yes, Delete Category & Products'}
+                {busy ? 'Deleting...' : 'Yes, Delete Everything'}
               </button>
             </div>
           </div>

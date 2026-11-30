@@ -73,12 +73,19 @@
   -webkit-user-drag: none;
 }
 
+.glass-navbar__brand-text {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.16rem;
+}
+
 /* Exact color (#6A1D1B) matching the logo and heavy condensed Impact/Anton font from the image */
 .glass-navbar__brand-name {
   font-family: 'Impact', 'Anton', 'Arial Narrow', sans-serif;
   font-weight: 400;
-  font-size: clamp(1.35rem, 2.2vw, 2rem);
-  line-height: 1;
+  font-size: clamp(1.3rem, 2.1vw, 1.9rem);
+  line-height: 0.98;
   letter-spacing: 0.025em;
   color: var(--brand-logo-color);
   white-space: nowrap;
@@ -87,6 +94,18 @@
 
 .glass-navbar__brand-i {
   text-transform: lowercase;
+}
+
+.glass-navbar__brand-sub {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(0.64rem, 0.85vw, 0.78rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--navy-mid);
+  white-space: nowrap;
+  user-select: none;
 }
 
 /* Centered Glassmorphic Search Bar */
@@ -333,6 +352,20 @@
 
 .glass-navbar__signout-btn {
   padding: 0 0.82rem;
+}
+
+.glass-navbar__count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 0.32rem;
+  border-radius: 999px;
+  background: var(--burgundy-rich);
+  color: var(--white-pure);
+  font-size: 0.68rem;
+  font-weight: 700;
 }
 
 .glass-navbar__categories-btn.is-active,

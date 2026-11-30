@@ -255,6 +255,20 @@
   color: var(--burgundy-primary);
 }
 
+.category-dropdown__subhead {
+  padding: 0.35rem 0.65rem 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(10, 27, 61, 0.52);
+}
+
+.category-dropdown__item--sub {
+  font-weight: 600;
+  color: var(--burgundy-primary);
+}
+
 .category-dropdown__empty {
   padding: 0.65rem;
   font-size: 0.83rem;

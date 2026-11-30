@@ -112,6 +112,10 @@
   border-bottom: 1px solid rgba(230, 236, 245, 0.14);
 }
 
+.home-category-card__media--clickable {
+  cursor: pointer;
+}
+
 .home-category-card__img,
 .home-category-card__video {
   width: 100%;
@@ -147,6 +151,46 @@
   color: var(--white-pure);
   text-align: right;
   word-break: break-word;
+}
+
+.home-category-card__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.home-category-card__book-btn,
+.home-category-card__wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 150ms ease;
+}
+
+.home-category-card__book-btn {
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: linear-gradient(135deg, var(--burgundy-rich) 0%, var(--burgundy-deep) 100%);
+  color: var(--white-pure);
+}
+
+.home-category-card__wa-btn {
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: var(--white-pure);
+}
+
+.home-category-card__book-btn:hover,
+.home-category-card__wa-btn:hover {
+  filter: brightness(1.08);
 }
 
 @media (max-width: 600px) {

@@ -41,6 +41,15 @@ const categorySchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    parentId: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    visibleInNavbar: {
+      type: Boolean,
+      default: true,
+    },
     visibleOnHome: {
       type: Boolean,
       default: true,

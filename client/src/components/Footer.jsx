@@ -53,13 +53,17 @@ const DEFAULT_SECTIONS = [
   },
 ];
 
-const Footer = memo(function Footer() {
+const Footer = memo(function Footer({
+  mapLocation = '1126, Jhawtola, Cumilla, Bangladesh',
+  onConfigUpdated,
+}) {
   const { isAdmin } = useAuth();
   const [sections, setSections] = useState(DEFAULT_SECTIONS);
 
   const [editingKey, setEditingKey] = useState(null);
   const [editTitle, setEditTitle] = useState('');
   const [editLinesText, setEditLinesText] = useState('');
+  const [editMapLocation, setEditMapLocation] = useState(mapLocation);
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -81,6 +85,10 @@ const Footer = memo(function Footer() {
   }, [loadFooter]);
 
   useEffect(() => {
+    setEditMapLocation(mapLocation);
+  }, [mapLocation]);
+
+  useEffect(() => {
     if (!isAdmin) setEditingKey(null);
   }, [isAdmin]);
 
@@ -97,6 +105,7 @@ const Footer = memo(function Footer() {
     setEditingKey(section.key);
     setEditTitle(section.title);
     setEditLinesText((section.items || []).join('\n'));
+    setEditMapLocation(mapLocation);
     setSaveError('');
   };
 
@@ -135,6 +144,24 @@ const Footer = memo(function Footer() {
           prev.map((s) => (s.key === data.section.key ? data.section : s))
         );
       }
+
+      // If editing Location section, also persist Google Maps shop location
+      if (editingKey === 'location' && editMapLocation.trim()) {
+        const mapRes = await fetch('/api/site-config/location', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({ mapLocation: editMapLocation.trim() }),
+        });
+        const mapData = await mapRes.json().catch(() => ({}));
+        if (mapRes.ok && mapData.config) {
+          onConfigUpdated?.(mapData.config);
+        }
+      }
+
       setEditingKey(null);
     } catch {
       setSaveError('Unable to reach server.');
@@ -142,6 +169,10 @@ const Footer = memo(function Footer() {
       setSaving(false);
     }
   };
+
+  const encodedLoc = encodeURIComponent(mapLocation || '1126, Jhawtola, Cumilla, Bangladesh');
+  const mapEmbedUrl = `https://maps.google.com/maps?q=${encodedLoc}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+  const mapDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedLoc}`;
 
   return (
     <footer className="glass-footer" role="contentinfo">
@@ -170,6 +201,26 @@ const Footer = memo(function Footer() {
                   </li>
                 ))}
               </ul>
+
+              {section.key === 'location' && (
+                <div className="glass-footer__map-wrap">
+                  <iframe
+                    title="AK iNTERNATIONAL Shop Location on Google Maps"
+                    src={mapEmbedUrl}
+                    className="glass-footer__map-iframe"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                  <a
+                    href={mapDirectionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-footer__map-link"
+                  >
+                    Get Directions on Google Maps →
+                  </a>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -224,12 +275,30 @@ const Footer = memo(function Footer() {
               <textarea
                 id="footer-lines-input"
                 className="footer-modal__textarea"
-                rows={6}
+                rows={5}
                 value={editLinesText}
                 onChange={(e) => setEditLinesText(e.target.value)}
                 placeholder="Enter one line per item..."
               />
             </div>
+
+            {editingKey === 'location' && (
+              <div className="footer-modal__field">
+                <label className="footer-modal__label" htmlFor="footer-map-input">
+                  Google Maps Shop Location (updates live map &amp; directions)
+                </label>
+                <input
+                  id="footer-map-input"
+                  type="text"
+                  className="footer-modal__input"
+                  value={editMapLocation}
+                  onChange={(e) => setEditMapLocation(e.target.value)}
+                  placeholder="e.g. 1126, Jhawtola, Cumilla, Bangladesh"
+                  maxLength={250}
+                  required
+                />
+              </div>
+            )}
 
             {saveError && (
               <div className="footer-modal__error" role="alert">

@@ -10,6 +10,8 @@ import productsRouter from './routes/products.js';
 import uploadsRouter from './routes/uploads.js';
 import featureBoxesRouter from './routes/featureBoxes.js';
 import footerRouter from './routes/footer.js';
+import siteConfigRouter from './routes/siteConfig.js';
+import cartRouter from './routes/cart.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -54,6 +56,12 @@ app.use('/api/feature-boxes', featureBoxesRouter);
 
 // Editable footer sections routes
 app.use('/api/footer', footerRouter);
+
+// Site config (Home layout order, image train, 3-glass showcase links, Google Maps location)
+app.use('/api/site-config', siteConfigRouter);
+
+// Cart & admin client booking tracker routes
+app.use('/api/cart', cartRouter);
 
 // 404 handler (no stack trace or internal path leakage)
 app.use((_req, res) => {

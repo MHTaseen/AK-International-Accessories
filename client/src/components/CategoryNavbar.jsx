@@ -1,7 +1,11 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import './CategoryNavbar.css';
 
-const CategoryNavbar = memo(function CategoryNavbar({ refreshKey = 0 }) {
+const CategoryNavbar = memo(function CategoryNavbar({
+  refreshKey = 0,
+  onOpenProduct,
+  onOpenCategory,
+}) {
   const [categories, setCategories] = useState([]);
   const [openCategoryId, setOpenCategoryId] = useState(null);
   const [dropdownPos, setDropdownPos] = useState({ left: 0, top: 0 });
@@ -15,7 +19,12 @@ const CategoryNavbar = memo(function CategoryNavbar({ refreshKey = 0 }) {
       if (!res.ok) return;
       const data = await res.json();
       if (Array.isArray(data.categories)) {
-        setCategories(data.categories);
+        // Show ONLY top-level categories enabled for the navbar
+        setCategories(
+          data.categories.filter(
+            (c) => !c.parentId && c.visibleInNavbar !== false
+          )
+        );
       }
     } catch {
       // Backend may be offline during isolated preview
@@ -59,7 +68,7 @@ const CategoryNavbar = memo(function CategoryNavbar({ refreshKey = 0 }) {
     if (element) {
       const rect = element.getBoundingClientRect();
       const viewportWidth = window.innerWidth;
-      const panelWidth = 240;
+      const panelWidth = 250;
       const clampedLeft = Math.max(
         12,
         Math.min(rect.left, viewportWidth - panelWidth - 12)
@@ -142,31 +151,67 @@ const CategoryNavbar = memo(function CategoryNavbar({ refreshKey = 0 }) {
         <div
           className="category-dropdown"
           role="menu"
-          aria-label={`${activeCategory.name} products`}
+          aria-label={`${activeCategory.name} menu`}
           style={{ left: `${dropdownPos.left}px`, top: `${dropdownPos.top}px` }}
           onMouseEnter={clearCloseTimer}
           onMouseLeave={scheduleCloseDropdown}
         >
           <div className="category-dropdown__header">{activeCategory.name}</div>
-          {activeCategory.products.length === 0 ? (
-            <div className="category-dropdown__empty">
-              No products added under this category yet.
-            </div>
-          ) : (
-            <ul className="category-dropdown__list">
-              {activeCategory.products.map((product) => (
-                <li key={product.id} role="none">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="category-dropdown__item"
-                  >
-                    {product.title || product.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
+
+          {Array.isArray(activeCategory.subcategories) &&
+            activeCategory.subcategories.length > 0 && (
+              <>
+                <div className="category-dropdown__subhead">Subcategories</div>
+                <ul className="category-dropdown__list">
+                  {activeCategory.subcategories.map((sub) => (
+                    <li key={sub.id} role="none">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="category-dropdown__item category-dropdown__item--sub"
+                        onClick={() => {
+                          setOpenCategoryId(null);
+                          onOpenCategory?.(sub.id);
+                        }}
+                      >
+                        {sub.name} →
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+          {activeCategory.products.length > 0 && (
+            <>
+              <div className="category-dropdown__subhead">Products</div>
+              <ul className="category-dropdown__list">
+                {activeCategory.products.map((product) => (
+                  <li key={product.id} role="none">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="category-dropdown__item"
+                      onClick={() => {
+                        setOpenCategoryId(null);
+                        onOpenProduct?.(product.id);
+                      }}
+                    >
+                      {product.title || product.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
+
+          {activeCategory.products.length === 0 &&
+            (!activeCategory.subcategories ||
+              activeCategory.subcategories.length === 0) && (
+              <div className="category-dropdown__empty">
+                No products or subcategories added yet.
+              </div>
+            )}
         </div>
       )}
     </nav>

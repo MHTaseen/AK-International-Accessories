@@ -119,6 +119,40 @@ router.get('/admin', async (req, res, next) => {
   }
 });
 
+// Public / Admin: get a single product and other products in the same category
+router.get('/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const sessionUser = await resolveSessionUser(req);
+    const isAdmin = sessionUser?.role === 'admin';
+
+    const [categoryMap, allRaw] = await Promise.all([
+      buildCategoryMap(),
+      listAllProductsRaw({ includeHidden: isAdmin }),
+    ]);
+
+    const target = allRaw.find((p) => String(p._id || p.id) === id);
+    if (!target) {
+      return res.status(404).json({ error: 'Product not found.' });
+    }
+
+    const related = allRaw
+      .filter(
+        (p) =>
+          String(p.categoryId) === String(target.categoryId) &&
+          String(p._id || p.id) !== id
+      )
+      .map((p) => serializeProduct(p, categoryMap));
+
+    return res.status(200).json({
+      product: serializeProduct(target, categoryMap),
+      relatedProducts: related,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 // Admin-only: create a product (must belong to a valid category; dynamic custom fields + media)
 router.post('/', adminWriteLimiter, requireAdmin, async (req, res, next) => {
   try {

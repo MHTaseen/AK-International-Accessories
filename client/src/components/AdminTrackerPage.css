@@ -1,0 +1,223 @@
+.admin-tracker {
+  width: 100%;
+  padding: 1.75rem clamp(0.85rem, 2vw, 2rem) 3rem;
+}
+
+.admin-tracker__container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.admin-tracker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-tracker__header-actions {
+  display: inline-flex;
+  gap: 0.55rem;
+}
+
+.admin-tracker__title {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--white-pure);
+}
+
+.admin-tracker__subtitle {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--silver-mid);
+}
+
+.admin-tracker__btn {
+  height: 40px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 236, 245, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white-pure);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-tracker__btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.admin-tracker__error {
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  background: rgba(102, 0, 51, 0.36);
+  border: 1px solid rgba(255, 190, 210, 0.35);
+  color: var(--white-pure);
+  font-size: 0.86rem;
+}
+
+.admin-tracker__card {
+  padding: 1.35rem;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(203, 213, 225, 0.06) 55%,
+    rgba(102, 0, 51, 0.14) 100%
+  );
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid rgba(230, 236, 245, 0.24);
+  box-shadow: 0 18px 46px rgba(2, 8, 22, 0.42);
+}
+
+.admin-tracker__empty {
+  font-size: 0.92rem;
+  color: var(--silver-mid);
+  padding: 1rem 0;
+}
+
+.admin-tracker__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.admin-tracker__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.15rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(230, 236, 245, 0.2);
+}
+
+.admin-tracker__item.is-contacted {
+  opacity: 0.78;
+}
+
+.admin-tracker__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.admin-tracker__top-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.admin-tracker__customer {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--white-pure);
+}
+
+.admin-tracker__status {
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--burgundy-rich);
+  color: var(--white-pure);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.admin-tracker__status.is-contacted {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.admin-tracker__time {
+  font-size: 0.76rem;
+  color: var(--silver-mid);
+}
+
+.admin-tracker__product-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--silver-bright);
+}
+
+.admin-tracker__product-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--white-pure);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.admin-tracker__cat-pill {
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(102, 0, 51, 0.46);
+  color: var(--white-pure);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.admin-tracker__contact-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--silver-mid);
+}
+
+.admin-tracker__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.admin-tracker__wa-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: var(--white-pure);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-tracker__wa-btn:hover {
+  filter: brightness(1.08);
+}
+
+.admin-tracker__small-btn {
+  height: 34px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 236, 245, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white-pure);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-tracker__small-btn--danger {
+  background: rgba(102, 0, 51, 0.54);
+}

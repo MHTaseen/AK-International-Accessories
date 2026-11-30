@@ -1,10 +1,16 @@
 import { memo } from 'react';
 import akLogo from '../assets/ak-logo.png';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
 import './Navbar.css';
 
-const Navbar = memo(function Navbar({ activePage = 'home', onNavigate }) {
+const Navbar = memo(function Navbar({
+  activePage = 'home',
+  onNavigate,
+  newTrackerCount = 0,
+}) {
   const { user, isAdmin, openAuthModal, logout } = useAuth();
+  const { totalCount, setDrawerOpen } = useCart();
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -23,7 +29,7 @@ const Navbar = memo(function Navbar({ activePage = 'home', onNavigate }) {
         <a
           href="/"
           className="glass-navbar__brand"
-          aria-label="AK iNTERNATIONAL Home"
+          aria-label="AK iNTERNATIONAL Accessories Home"
           onClick={handleBrandClick}
         >
           <img
@@ -36,8 +42,11 @@ const Navbar = memo(function Navbar({ activePage = 'home', onNavigate }) {
             fetchPriority="high"
           />
 
-          <span className="glass-navbar__brand-name">
-            AK <span className="glass-navbar__brand-i">i</span>NTERNATIONAL
+          <span className="glass-navbar__brand-text">
+            <span className="glass-navbar__brand-name">
+              AK <span className="glass-navbar__brand-i">i</span>NTERNATIONAL
+            </span>
+            <span className="glass-navbar__brand-sub">Accessories</span>
           </span>
         </a>
 
@@ -85,33 +94,64 @@ const Navbar = memo(function Navbar({ activePage = 'home', onNavigate }) {
 
         <nav className="glass-navbar__actions" aria-label="Primary actions">
           {isAdmin && (
-            <button
-              type="button"
-              className={`glass-navbar__action-btn glass-navbar__categories-btn${
-                activePage === 'categories' ? ' is-active' : ''
-              }`}
-              onClick={() =>
-                onNavigate?.(activePage === 'categories' ? 'home' : 'categories')
-              }
-            >
-              <svg
-                className="glass-navbar__action-icon"
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+            <>
+              <button
+                type="button"
+                className={`glass-navbar__action-btn glass-navbar__categories-btn${
+                  activePage === 'categories' ? ' is-active' : ''
+                }`}
+                onClick={() =>
+                  onNavigate?.(activePage === 'categories' ? 'home' : 'categories')
+                }
               >
-                <path d="M4 6h16" />
-                <path d="M4 12h16" />
-                <path d="M4 18h10" />
-              </svg>
-              <span>Categories</span>
-            </button>
+                <svg
+                  className="glass-navbar__action-icon"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 6h16" />
+                  <path d="M4 12h16" />
+                  <path d="M4 18h10" />
+                </svg>
+                <span>Categories</span>
+              </button>
+
+              <button
+                type="button"
+                className={`glass-navbar__action-btn glass-navbar__nav-toggle${
+                  activePage === 'tracker' ? ' is-active' : ''
+                }`}
+                onClick={() =>
+                  onNavigate?.(activePage === 'tracker' ? 'home' : 'tracker')
+                }
+              >
+                <svg
+                  className="glass-navbar__action-icon"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+                <span>Tracker</span>
+                {newTrackerCount > 0 && (
+                  <span className="glass-navbar__count-badge">{newTrackerCount}</span>
+                )}
+              </button>
+            </>
           )}
 
           <button
@@ -197,7 +237,11 @@ const Navbar = memo(function Navbar({ activePage = 'home', onNavigate }) {
             </button>
           )}
 
-          <button type="button" className="glass-navbar__action-btn">
+          <button
+            type="button"
+            className="glass-navbar__action-btn"
+            onClick={() => setDrawerOpen(true)}
+          >
             <svg
               className="glass-navbar__action-icon"
               width="17"
@@ -215,6 +259,9 @@ const Navbar = memo(function Navbar({ activePage = 'home', onNavigate }) {
               <path d="M2.5 3.5h3l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.45-1.15L21 7.5H6.5" />
             </svg>
             <span>Cart</span>
+            {totalCount > 0 && (
+              <span className="glass-navbar__count-badge">{totalCount}</span>
+            )}
           </button>
         </nav>
       </div>

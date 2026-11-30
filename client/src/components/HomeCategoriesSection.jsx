@@ -1,9 +1,14 @@
 import { memo, useCallback, useEffect, useState } from 'react';
+import { useCart } from '../context/CartContext.jsx';
+import { buildAdminProductWhatsAppUrl } from '../utils/whatsapp.js';
 import './HomeCategoriesSection.css';
 
 const HomeCategoriesSection = memo(function HomeCategoriesSection({
   refreshKey = 0,
+  onOpenProduct,
+  whatsappNumber = '',
 }) {
+  const { bookProduct } = useCart();
   const [categories, setCategories] = useState([]);
 
   const fetchVisibleCategories = useCallback(async () => {
@@ -12,7 +17,7 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
       if (!res.ok) return;
       const data = await res.json();
       if (Array.isArray(data.categories)) {
-        setCategories(data.categories);
+        setCategories(data.categories.filter((c) => c.visibleOnHome !== false));
       }
     } catch {
       // Backend may be offline during isolated preview
@@ -49,6 +54,10 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
               ) : (
                 <div className="home-category-card__grid">
                   {homeProducts.map((product) => {
+                    const enriched = {
+                      ...product,
+                      categoryName: category.name,
+                    };
                     const primaryMedia =
                       (product.media || []).find(
                         (m) => m.kind === 'image' || m.kind === 'video'
@@ -57,7 +66,18 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
                     return (
                       <article key={product.id} className="home-category-card__product">
                         {primaryMedia?.kind === 'image' && (
-                          <div className="home-category-card__media">
+                          <div
+                            className="home-category-card__media home-category-card__media--clickable"
+                            onClick={() => onOpenProduct?.(product.id)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                onOpenProduct?.(product.id);
+                              }
+                            }}
+                          >
                             <img
                               src={primaryMedia.url}
                               alt={product.title || category.name}
@@ -94,6 +114,24 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
                               </span>
                             </div>
                           ))}
+
+                          <div className="home-category-card__actions">
+                            <button
+                              type="button"
+                              className="home-category-card__book-btn"
+                              onClick={() => bookProduct(enriched)}
+                            >
+                              Book / Cart
+                            </button>
+                            <a
+                              href={buildAdminProductWhatsAppUrl(enriched, whatsappNumber)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="home-category-card__wa-btn"
+                            >
+                              WhatsApp
+                            </a>
+                          </div>
                         </div>
                       </article>
                     );
