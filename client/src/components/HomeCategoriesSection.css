@@ -130,6 +130,19 @@
   gap: 0.38rem;
 }
 
+.home-category-card__sub-badge {
+  align-self: flex-start;
+  padding: 0.16rem 0.58rem;
+  margin-bottom: 0.18rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--burgundy-rich) 0%, var(--burgundy-deep) 100%);
+  color: var(--white-pure);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .home-category-card__field-row {
   display: flex;
   justify-content: space-between;

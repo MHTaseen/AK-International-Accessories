@@ -159,11 +159,13 @@ const CategoryNavbar = memo(function CategoryNavbar({
           <div className="category-dropdown__header">{activeCategory.name}</div>
 
           {Array.isArray(activeCategory.subcategories) &&
-            activeCategory.subcategories.length > 0 && (
+            activeCategory.subcategories.filter((s) => s.visibleInNavbar !== false).length > 0 && (
               <>
                 <div className="category-dropdown__subhead">Subcategories</div>
                 <ul className="category-dropdown__list">
-                  {activeCategory.subcategories.map((sub) => (
+                  {activeCategory.subcategories
+                    .filter((s) => s.visibleInNavbar !== false)
+                    .map((sub) => (
                     <li key={sub.id} role="none">
                       <button
                         type="button"

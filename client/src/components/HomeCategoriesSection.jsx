@@ -17,7 +17,10 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
       if (!res.ok) return;
       const data = await res.json();
       if (Array.isArray(data.categories)) {
-        setCategories(data.categories.filter((c) => c.visibleOnHome !== false));
+        // Render top-level main categories allowed on Home; subcategory products appear inside their main category
+        setCategories(
+          data.categories.filter((c) => !c.parentId && c.visibleOnHome !== false)
+        );
       }
     } catch {
       // Backend may be offline during isolated preview
@@ -34,9 +37,29 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
     <section className="home-categories" aria-label="Featured categories">
       <div className="home-categories__stack">
         {categories.map((category) => {
-          const homeProducts = (category.products || []).filter(
-            (p) => p.showOnHome !== false && !p.hidden
-          );
+          // Direct products in this main category
+          const directProducts = (category.products || [])
+            .filter((p) => p.showOnHome !== false && !p.hidden)
+            .map((p) => ({
+              ...p,
+              categoryName: category.name,
+              subcategoryName: '',
+            }));
+
+          // Products in any Home-permitted subcategory inside this main category
+          const subProducts = (category.subcategories || [])
+            .filter((sub) => sub.visibleOnHome !== false)
+            .flatMap((sub) =>
+              (sub.products || [])
+                .filter((p) => p.showOnHome !== false && !p.hidden)
+                .map((p) => ({
+                  ...p,
+                  categoryName: `${category.name} / ${sub.name}`,
+                  subcategoryName: sub.name,
+                }))
+            );
+
+          const homeProducts = [...directProducts, ...subProducts];
 
           return (
             <div key={category.id} className="home-category-card">
@@ -54,10 +77,6 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
               ) : (
                 <div className="home-category-card__grid">
                   {homeProducts.map((product) => {
-                    const enriched = {
-                      ...product,
-                      categoryName: category.name,
-                    };
                     const primaryMedia =
                       (product.media || []).find(
                         (m) => m.kind === 'image' || m.kind === 'video'
@@ -101,6 +120,12 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
                         )}
 
                         <div className="home-category-card__product-body">
+                          {product.subcategoryName && (
+                            <span className="home-category-card__sub-badge">
+                              {product.subcategoryName}
+                            </span>
+                          )}
+
                           {(product.fields || []).map((field, idx) => (
                             <div
                               key={`${field.label}-${idx}`}
@@ -119,12 +144,12 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
                             <button
                               type="button"
                               className="home-category-card__book-btn"
-                              onClick={() => bookProduct(enriched)}
+                              onClick={() => bookProduct(product)}
                             >
                               Book / Cart
                             </button>
                             <a
-                              href={buildAdminProductWhatsAppUrl(enriched, whatsappNumber)}
+                              href={buildAdminProductWhatsAppUrl(product, whatsappNumber)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="home-category-card__wa-btn"

@@ -68,10 +68,10 @@ router.get('/', async (_req, res, next) => {
       byCategory.get(cid).push(summarizeProductForCategory(p));
     }
 
-    // Group visible child categories by parentId
+    // Group ALL child categories by parentId (each keeps its own visibleInNavbar & visibleOnHome flags)
     const childrenMap = new Map();
     for (const cat of allCats) {
-      if (cat.parentId && cat.visibleInNavbar !== false) {
+      if (cat.parentId) {
         const pid = String(cat.parentId);
         if (!childrenMap.has(pid)) childrenMap.set(pid, []);
         const cid = String(cat._id || cat.id);
