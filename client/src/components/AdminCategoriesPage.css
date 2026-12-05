@@ -29,14 +29,14 @@
   margin-top: 0.3rem;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #462033;
+  color: #1d3354;
 }
 
 .admin-cats__back-btn {
   height: 40px;
   padding: 0 1.15rem;
   border-radius: 999px;
-  border: 1px solid rgba(102, 0, 51, 0.32);
+  border: 1px solid rgba(6, 36, 102, 0.38);
   background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -45,7 +45,7 @@
   font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(36, 4, 20, 0.1);
+  box-shadow: 0 4px 14px rgba(6, 19, 43, 0.1);
   transition: background 150ms ease, color 150ms ease;
 }
 
@@ -61,14 +61,14 @@
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, 0.84) 0%,
-    rgba(232, 236, 243, 0.72) 100%
+    rgba(238, 241, 246, 0.75) 100%
   );
   backdrop-filter: blur(22px) saturate(175%);
   -webkit-backdrop-filter: blur(22px) saturate(175%);
-  border: 1px solid rgba(102, 0, 51, 0.18);
+  border: 1px solid rgba(6, 36, 102, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 16px 40px rgba(36, 4, 20, 0.12);
+    0 16px 40px rgba(6, 19, 43, 0.12);
 }
 
 .admin-cats__create-row {
@@ -84,7 +84,7 @@
   height: 44px;
   padding: 0 1rem;
   border-radius: 14px;
-  border: 1px solid rgba(102, 0, 51, 0.24);
+  border: 1px solid rgba(6, 36, 102, 0.29);
   background: rgba(255, 255, 255, 0.94);
   color: var(--navy-deep);
   font-family: inherit;
@@ -94,7 +94,7 @@
 
 .admin-cats__input:focus {
   border-color: var(--burgundy-primary);
-  box-shadow: 0 0 0 3px rgba(102, 0, 51, 0.16);
+  box-shadow: 0 0 0 3px rgba(6, 36, 102, 0.19);
 }
 
 .admin-cats__checkbox-label {
@@ -126,7 +126,7 @@
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(102, 0, 51, 0.34);
+  box-shadow: 0 6px 18px rgba(6, 36, 102, 0.41);
   transition: filter 150ms ease;
 }
 
@@ -143,8 +143,8 @@
   margin-top: 0.8rem;
   padding: 0.6rem 0.9rem;
   border-radius: 12px;
-  background: rgba(102, 0, 51, 0.12);
-  border: 1px solid rgba(102, 0, 51, 0.34);
+  background: rgba(6, 36, 102, 0.14);
+  border: 1px solid rgba(6, 36, 102, 0.41);
   color: var(--burgundy-primary);
   font-size: 0.85rem;
   font-weight: 600;
@@ -158,7 +158,7 @@
   flex-wrap: wrap;
   padding-bottom: 0.9rem;
   margin-bottom: 0.9rem;
-  border-bottom: 1px solid rgba(102, 0, 51, 0.14);
+  border-bottom: 1px solid rgba(6, 36, 102, 0.17);
 }
 
 .admin-cats__list-header h2 {
@@ -170,12 +170,12 @@
 .admin-cats__hint {
   font-size: 0.82rem;
   font-weight: 500;
-  color: #543143;
+  color: #263c5e;
 }
 
 .admin-cats__empty {
   font-size: 0.9rem;
-  color: #543143;
+  color: #263c5e;
   padding: 0.6rem 0;
 }
 
@@ -194,8 +194,8 @@
   padding: 0.85rem 1.05rem;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(102, 0, 51, 0.14);
-  box-shadow: 0 4px 12px rgba(36, 4, 20, 0.06);
+  border: 1px solid rgba(6, 36, 102, 0.17);
+  box-shadow: 0 4px 12px rgba(6, 19, 43, 0.06);
 }
 
 .admin-cats__item-main {
@@ -236,21 +236,21 @@
 }
 
 .admin-cats__badge.is-visible {
-  background: rgba(102, 0, 51, 0.12);
-  border: 1px solid rgba(102, 0, 51, 0.28);
+  background: rgba(6, 36, 102, 0.14);
+  border: 1px solid rgba(6, 36, 102, 0.34);
   color: var(--burgundy-primary);
 }
 
 .admin-cats__badge.is-hidden {
-  background: rgba(90, 70, 80, 0.14);
-  border: 1px solid rgba(90, 70, 80, 0.28);
-  color: #4a3540;
+  background: rgba(70, 83, 104, 0.14);
+  border: 1px solid rgba(70, 83, 104, 0.28);
+  color: #33445e;
 }
 
 .admin-cats__product-count {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #543143;
+  color: #263c5e;
 }
 
 .admin-cats__item-actions {
@@ -264,7 +264,7 @@
   height: 32px;
   padding: 0 0.82rem;
   border-radius: 999px;
-  border: 1px solid rgba(102, 0, 51, 0.26);
+  border: 1px solid rgba(6, 36, 102, 0.31);
   background: rgba(255, 255, 255, 0.9);
   color: var(--burgundy-primary);
   font-family: inherit;
@@ -306,7 +306,7 @@
   height: 34px;
   padding: 0 0.75rem;
   border-radius: 10px;
-  border: 1px solid rgba(102, 0, 51, 0.34);
+  border: 1px solid rgba(6, 36, 102, 0.41);
   background: var(--white-pure);
   color: var(--navy-deep);
   font-family: inherit;
@@ -329,7 +329,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(26, 4, 16, 0.62);
+  background: rgba(5, 15, 36, 0.62);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -339,9 +339,9 @@
   max-width: 440px;
   padding: 1.45rem;
   border-radius: 22px;
-  background: linear-gradient(145deg, rgba(250, 251, 253, 0.98), rgba(230, 234, 240, 0.95));
-  border: 1px solid rgba(102, 0, 51, 0.24);
-  box-shadow: 0 24px 64px rgba(26, 4, 16, 0.45);
+  background: linear-gradient(145deg, rgba(251, 252, 254, 0.98), rgba(236, 239, 244, 0.98));
+  border: 1px solid rgba(6, 36, 102, 0.29);
+  box-shadow: 0 24px 64px rgba(5, 15, 36, 0.45);
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -379,7 +379,7 @@
 }
 
 .admin-cats__warning-cancel {
-  border: 1px solid rgba(102, 0, 51, 0.24);
+  border: 1px solid rgba(6, 36, 102, 0.29);
   background: rgba(255, 255, 255, 0.9);
   color: var(--burgundy-primary);
 }

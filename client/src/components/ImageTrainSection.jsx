@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getProductDisplayTitle } from '../utils/whatsapp.js';
 import './ImageTrainSection.css';
@@ -10,6 +10,7 @@ const ImageTrainSection = memo(function ImageTrainSection({
 }) {
   const { isAdmin } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingItemId, setEditingItemId] = useState(null);
   const [products, setProducts] = useState([]);
   const [imageUrl, setImageUrl] = useState('');
   const [productId, setProductId] = useState('');
@@ -17,6 +18,129 @@ const ImageTrainSection = memo(function ImageTrainSection({
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [dragging, setDragging] = useState(false);
+
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const offsetRef = useRef(null);
+  const isDraggingRef = useRef(false);
+  const isHoveredRef = useRef(false);
+  const isFocusedRef = useRef(false);
+  const lastPointerXRef = useRef(0);
+  const dragDistanceRef = useRef(0);
+  const suppressClickRef = useRef(false);
+
+  useEffect(() => {
+    if (items.length === 0) {
+      offsetRef.current = null;
+      return;
+    }
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    const durationSec = Math.max(12, 10 + items.length * 2.5);
+
+    const step = (now) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const viewport = viewportRef.current;
+      const track = trackRef.current;
+      if (viewport && track) {
+        const vpW = viewport.clientWidth;
+        const trW = track.scrollWidth;
+
+        if (vpW > 0 && trW > 0) {
+          if (offsetRef.current === null) {
+            offsetRef.current = -trW;
+          }
+
+          if (
+            !isDraggingRef.current &&
+            !isHoveredRef.current &&
+            !isFocusedRef.current
+          ) {
+            const speed = (vpW + trW) / durationSec;
+            offsetRef.current += speed * dt;
+            if (offsetRef.current > vpW) {
+              offsetRef.current = -trW;
+            }
+          }
+
+          track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+        }
+      }
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [items.length]);
+
+  const handlePointerDown = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.target.closest('button')) return;
+
+    isDraggingRef.current = true;
+    setDragging(true);
+    lastPointerXRef.current = event.clientX;
+    dragDistanceRef.current = 0;
+    suppressClickRef.current = false;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handlePointerMove = (event) => {
+    if (!isDraggingRef.current) return;
+
+    const dx = event.clientX - lastPointerXRef.current;
+    lastPointerXRef.current = event.clientX;
+    dragDistanceRef.current += Math.abs(dx);
+
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+
+    const vpW = viewport.clientWidth;
+    const trW = track.scrollWidth;
+    if (offsetRef.current === null) {
+      offsetRef.current = 0;
+    }
+
+    offsetRef.current += dx;
+    if (vpW > 0 && trW > 0) {
+      if (offsetRef.current > vpW) {
+        offsetRef.current = -trW;
+      } else if (offsetRef.current < -trW) {
+        offsetRef.current = vpW;
+      }
+    }
+
+    track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+  };
+
+  const endDrag = (event) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    setDragging(false);
+
+    if (dragDistanceRef.current > 6) {
+      suppressClickRef.current = true;
+      if (
+        document.activeElement instanceof HTMLElement &&
+        viewportRef.current?.contains(document.activeElement)
+      ) {
+        document.activeElement.blur();
+      }
+      setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
+    }
+
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
 
   useEffect(() => {
     if (!modalOpen || !isAdmin) return;
@@ -27,6 +151,25 @@ const ImageTrainSection = memo(function ImageTrainSection({
       })
       .catch(() => {});
   }, [modalOpen, isAdmin]);
+
+  const openAddModal = () => {
+    setEditingItemId(null);
+    setImageUrl('');
+    setProductId('');
+    setCaption('');
+    setError('');
+    setModalOpen(true);
+  };
+
+  const openEditModal = (item, event) => {
+    event.stopPropagation();
+    setEditingItemId(item.id);
+    setImageUrl(item.imageUrl || '');
+    setProductId(item.productId || '');
+    setCaption(item.caption || '');
+    setError('');
+    setModalOpen(true);
+  };
 
   const handleUploadImage = async (event) => {
     const file = event.target.files?.[0];
@@ -57,7 +200,7 @@ const ImageTrainSection = memo(function ImageTrainSection({
     }
   };
 
-  const handleAddTrainItem = async (event) => {
+  const handleSaveTrainItem = async (event) => {
     event.preventDefault();
     if (!imageUrl) {
       setError('Please upload a product image first.');
@@ -67,8 +210,13 @@ const ImageTrainSection = memo(function ImageTrainSection({
     setSaving(true);
     setError('');
     try {
-      const res = await fetch('/api/site-config/image-train', {
-        method: 'POST',
+      const isEdit = Boolean(editingItemId);
+      const url = isEdit
+        ? `/api/site-config/image-train/${encodeURIComponent(editingItemId)}`
+        : '/api/site-config/image-train';
+
+      const res = await fetch(url, {
+        method: isEdit ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
           'X-Requested-With': 'XMLHttpRequest',
@@ -82,10 +230,11 @@ const ImageTrainSection = memo(function ImageTrainSection({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || 'Could not add image to train.');
+        setError(data.error || 'Could not save image train item.');
         return;
       }
       if (data.config) onConfigUpdated?.(data.config);
+      setEditingItemId(null);
       setImageUrl('');
       setProductId('');
       setCaption('');
@@ -119,9 +268,6 @@ const ImageTrainSection = memo(function ImageTrainSection({
 
   if (items.length === 0 && !isAdmin) return null;
 
-  // Duplicate list seamlessly for smooth infinite left-to-right loop when >= 1 item
-  const loopItems = items.length > 0 ? [...items, ...items] : [];
-
   return (
     <section className="image-train" aria-label="Featured products showcase train">
       <div className="image-train__card">
@@ -133,10 +279,7 @@ const ImageTrainSection = memo(function ImageTrainSection({
             <button
               type="button"
               className="image-train__add-btn"
-              onClick={() => {
-                setError('');
-                setModalOpen(true);
-              }}
+              onClick={openAddModal}
             >
               + Add Image
             </button>
@@ -148,22 +291,37 @@ const ImageTrainSection = memo(function ImageTrainSection({
             No images in the train yet. Click &quot;+ Add Image&quot; to add clickable product images.
           </div>
         ) : (
-          <div className="image-train__viewport">
-            <div
-              className="image-train__track"
-              style={{
-                '--train-duration': `${Math.max(14, items.length * 4)}s`,
-              }}
-            >
-              {loopItems.map((item, idx) => (
+          <div
+            ref={viewportRef}
+            className={`image-train__viewport${dragging ? ' image-train__viewport--dragging' : ''}`}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+          >
+            <div ref={trackRef} className="image-train__track">
+              {items.map((item) => (
                 <div
-                  key={`${item.id}-${idx}`}
+                  key={item.id}
                   className="image-train__slide"
+                  onMouseEnter={() => {
+                    isHoveredRef.current = true;
+                  }}
+                  onMouseLeave={() => {
+                    isHoveredRef.current = false;
+                  }}
+                  onFocus={() => {
+                    isFocusedRef.current = true;
+                  }}
+                  onBlur={() => {
+                    isFocusedRef.current = false;
+                  }}
                   onClick={() => {
+                    if (suppressClickRef.current) return;
                     if (item.productId) onOpenProduct?.(item.productId);
                   }}
                   role={item.productId ? 'button' : undefined}
-                  tabIndex={item.productId ? 0 : undefined}
+                  tabIndex={0}
                   onKeyDown={(e) => {
                     if (
                       item.productId &&
@@ -176,23 +334,43 @@ const ImageTrainSection = memo(function ImageTrainSection({
                 >
                   <img
                     src={item.imageUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className="image-train__img-ambient"
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                  />
+                  <img
+                    src={item.imageUrl}
                     alt={item.caption || 'Featured product'}
                     className="image-train__img"
                     loading="lazy"
                     decoding="async"
+                    draggable={false}
                   />
                   {item.caption && (
                     <span className="image-train__caption">{item.caption}</span>
                   )}
-                  {isAdmin && idx < items.length && (
-                    <button
-                      type="button"
-                      className="image-train__remove-btn"
-                      aria-label="Remove from train"
-                      onClick={(e) => handleDeleteItem(item.id, e)}
-                    >
-                      ×
-                    </button>
+                  {isAdmin && (
+                    <div className="image-train__slide-controls">
+                      <button
+                        type="button"
+                        className="image-train__edit-btn"
+                        aria-label="Edit train item"
+                        onClick={(e) => openEditModal(item, e)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="image-train__remove-btn"
+                        aria-label="Remove from train"
+                        onClick={(e) => handleDeleteItem(item.id, e)}
+                      >
+                        ×
+                      </button>
+                    </div>
                   )}
                 </div>
               ))}
@@ -206,14 +384,16 @@ const ImageTrainSection = memo(function ImageTrainSection({
           className="train-modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label="Add image to train"
+          aria-label={editingItemId ? 'Edit train image' : 'Add image to train'}
           onClick={(e) => {
             if (e.target === e.currentTarget) setModalOpen(false);
           }}
         >
-          <form className="train-modal" onSubmit={handleAddTrainItem}>
+          <form className="train-modal" onSubmit={handleSaveTrainItem}>
             <div className="train-modal__header">
-              <h3 className="train-modal__title">Add Image to Train</h3>
+              <h3 className="train-modal__title">
+                {editingItemId ? 'Edit Train Image' : 'Add Image to Train'}
+              </h3>
               <button
                 type="button"
                 className="train-modal__close"
@@ -225,7 +405,7 @@ const ImageTrainSection = memo(function ImageTrainSection({
             </div>
 
             <div className="train-modal__field">
-              <span className="train-modal__label">Upload Product Image</span>
+              <span className="train-modal__label">Product Image</span>
               <label className="train-modal__upload-btn">
                 <input
                   type="file"
@@ -233,7 +413,13 @@ const ImageTrainSection = memo(function ImageTrainSection({
                   onChange={handleUploadImage}
                   className="train-modal__file-input"
                 />
-                <span>{uploading ? 'Uploading...' : 'Choose Image from Device'}</span>
+                <span>
+                  {uploading
+                    ? 'Uploading...'
+                    : imageUrl
+                    ? 'Change Image from Device'
+                    : 'Choose Image from Device'}
+                </span>
               </label>
               {imageUrl && (
                 <img src={imageUrl} alt="Preview" className="train-modal__preview" />
@@ -293,7 +479,11 @@ const ImageTrainSection = memo(function ImageTrainSection({
                 className="train-modal__save"
                 disabled={saving || uploading}
               >
-                {saving ? 'Adding...' : 'Add to Train'}
+                {saving
+                  ? 'Saving...'
+                  : editingItemId
+                  ? 'Save Changes'
+                  : 'Add to Train'}
               </button>
             </div>
           </form>

@@ -1,24 +1,18 @@
 .image-train {
   width: 100%;
-  padding: 0 clamp(0.85rem, 2vw, 2rem) 2.25rem;
+  padding: 0 0 2.25rem;
 }
 
 .image-train__card {
   width: 100%;
-  padding: 1.15rem 1.25rem;
-  border-radius: 24px;
-  background: linear-gradient(
-    145deg,
-    rgba(242, 244, 248, 0.78) 0%,
-    rgba(210, 215, 224, 0.66) 100%
-  );
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 18px 46px rgba(26, 4, 16, 0.3);
-  overflow: hidden;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
 }
 
 .image-train__admin-bar {
@@ -26,7 +20,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.9rem;
+  padding: 0 clamp(0.85rem, 2vw, 2rem);
+  margin-bottom: 0.75rem;
 }
 
 .image-train__admin-label {
@@ -53,38 +48,32 @@
   padding: 1.4rem 0.5rem;
   text-align: center;
   font-size: 0.88rem;
-  color: rgba(58, 0, 30, 0.72);
+  color: rgba(4, 28, 80, 0.86);
   font-weight: 500;
 }
 
 .image-train__viewport {
   width: 100%;
+  padding: 0.6rem 0;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
 }
 
-/* Smooth infinite Left -> Right motion */
+.image-train__viewport--dragging,
+.image-train__viewport--dragging .image-train__slide {
+  cursor: grabbing;
+}
+
+/* Smooth full-width Left Corner -> Complete Right Corner motion + user drag */
 .image-train__track {
   display: flex;
   align-items: center;
   gap: 1rem;
   width: max-content;
   will-change: transform;
-  animation: trainMoveLeftToRight var(--train-duration, 22s) linear infinite;
-}
-
-.image-train__viewport:hover .image-train__track {
-  animation-play-state: paused;
-}
-
-@keyframes trainMoveLeftToRight {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0%, 0, 0);
-  }
 }
 
 .image-train__slide {
@@ -95,7 +84,7 @@
   overflow: hidden;
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(230, 236, 245, 0.24);
+  border: 1px solid rgba(236, 241, 248, 0.24);
   box-shadow: 0 10px 26px rgba(2, 8, 22, 0.36);
   cursor: pointer;
   transition: transform 180ms ease, border-color 180ms ease;
@@ -106,10 +95,23 @@
   border-color: rgba(255, 255, 255, 0.52);
 }
 
-.image-train__img {
+.image-train__img-ambient {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: blur(20px) saturate(135%) brightness(0.92);
+  transform: scale(1.16);
+  pointer-events: none;
+}
+
+.image-train__img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
 }
 
@@ -118,6 +120,7 @@
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 2;
   padding: 0.4rem 0.65rem;
   background: linear-gradient(180deg, transparent 0%, rgba(5, 14, 32, 0.85) 100%);
   color: var(--white-pure);
@@ -128,15 +131,35 @@
   text-overflow: ellipsis;
 }
 
-.image-train__remove-btn {
+.image-train__slide-controls {
   position: absolute;
   top: 6px;
   right: 6px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.image-train__edit-btn {
+  height: 24px;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--burgundy-primary);
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.image-train__remove-btn {
   width: 24px;
   height: 24px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.4);
-  background: rgba(102, 0, 51, 0.85);
+  background: rgba(6, 36, 102, 0.98);
   color: var(--white-pure);
   font-size: 0.95rem;
   line-height: 1;
@@ -161,7 +184,7 @@
   max-width: 440px;
   padding: 1.4rem;
   border-radius: 22px;
-  background: linear-gradient(145deg, rgba(246, 249, 253, 0.96), rgba(222, 230, 242, 0.92));
+  background: linear-gradient(145deg, rgba(248, 251, 254, 0.98), rgba(230, 236, 245, 0.96));
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 24px 64px rgba(2, 8, 22, 0.58);
   display: flex;
@@ -185,7 +208,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 1px solid rgba(10, 27, 61, 0.18);
+  border: 1px solid rgba(6, 28, 78, 0.22);
   background: rgba(255, 255, 255, 0.8);
   color: var(--navy-mid);
   font-size: 1.15rem;
@@ -201,7 +224,7 @@
 .train-modal__label {
   font-size: 0.78rem;
   font-weight: 600;
-  color: rgba(10, 27, 61, 0.82);
+  color: rgba(6, 28, 78, 0.98);
 }
 
 .train-modal__upload-btn {
@@ -211,7 +234,7 @@
   height: 38px;
   padding: 0 1rem;
   border-radius: 12px;
-  border: 1px dashed rgba(102, 0, 51, 0.45);
+  border: 1px dashed rgba(6, 36, 102, 0.54);
   background: rgba(255, 255, 255, 0.86);
   color: var(--burgundy-primary);
   font-size: 0.84rem;
@@ -228,7 +251,7 @@
   max-height: 140px;
   object-fit: cover;
   border-radius: 12px;
-  border: 1px solid rgba(10, 27, 61, 0.16);
+  border: 1px solid rgba(6, 28, 78, 0.19);
 }
 
 .train-modal__select,
@@ -237,7 +260,7 @@
   height: 40px;
   padding: 0 0.85rem;
   border-radius: 12px;
-  border: 1px solid rgba(10, 27, 61, 0.2);
+  border: 1px solid rgba(6, 28, 78, 0.24);
   background: rgba(255, 255, 255, 0.9);
   color: var(--navy-mid);
   font-family: inherit;
@@ -268,7 +291,7 @@
 }
 
 .train-modal__cancel {
-  border: 1px solid rgba(10, 27, 61, 0.2);
+  border: 1px solid rgba(6, 28, 78, 0.24);
   background: rgba(255, 255, 255, 0.82);
   color: var(--navy-mid);
 }

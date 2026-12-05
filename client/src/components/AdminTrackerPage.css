@@ -33,14 +33,14 @@
   margin-top: 0.3rem;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #462033;
+  color: #1d3354;
 }
 
 .admin-tracker__btn {
   height: 40px;
   padding: 0 1.15rem;
   border-radius: 999px;
-  border: 1px solid rgba(102, 0, 51, 0.32);
+  border: 1px solid rgba(6, 36, 102, 0.38);
   background: rgba(255, 255, 255, 0.84);
   color: var(--burgundy-primary);
   font-family: inherit;
@@ -57,8 +57,8 @@
 .admin-tracker__error {
   padding: 0.8rem 1rem;
   border-radius: 14px;
-  background: rgba(102, 0, 51, 0.14);
-  border: 1px solid rgba(102, 0, 51, 0.34);
+  background: rgba(6, 36, 102, 0.17);
+  border: 1px solid rgba(6, 36, 102, 0.41);
   color: var(--burgundy-primary);
   font-size: 0.86rem;
   font-weight: 600;
@@ -67,16 +67,16 @@
 .admin-tracker__card {
   padding: 1.35rem;
   border-radius: 22px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(232, 236, 243, 0.76));
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(238, 241, 246, 0.79));
   backdrop-filter: blur(22px) saturate(175%);
   -webkit-backdrop-filter: blur(22px) saturate(175%);
-  border: 1px solid rgba(102, 0, 51, 0.18);
-  box-shadow: 0 16px 40px rgba(36, 4, 20, 0.12);
+  border: 1px solid rgba(6, 36, 102, 0.22);
+  box-shadow: 0 16px 40px rgba(6, 19, 43, 0.12);
 }
 
 .admin-tracker__empty {
   font-size: 0.92rem;
-  color: #462033;
+  color: #1d3354;
   padding: 1rem 0;
 }
 
@@ -95,7 +95,7 @@
   padding: 1rem 1.15rem;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(102, 0, 51, 0.16);
+  border: 1px solid rgba(6, 36, 102, 0.19);
 }
 
 .admin-tracker__item.is-contacted {
@@ -132,13 +132,13 @@
 }
 
 .admin-tracker__status.is-contacted {
-  background: rgba(102, 0, 51, 0.14);
+  background: rgba(6, 36, 102, 0.17);
   color: var(--burgundy-primary);
 }
 
 .admin-tracker__time {
   font-size: 0.76rem;
-  color: #5a3848;
+  color: #2d4366;
 }
 
 .admin-tracker__product-row {
@@ -165,7 +165,7 @@
 .admin-tracker__cat-pill {
   padding: 0.14rem 0.5rem;
   border-radius: 999px;
-  background: rgba(102, 0, 51, 0.12);
+  background: rgba(6, 36, 102, 0.14);
   color: var(--burgundy-primary);
   font-size: 0.7rem;
   font-weight: 700;
@@ -176,7 +176,7 @@
   gap: 1rem;
   flex-wrap: wrap;
   font-size: 0.82rem;
-  color: #462033;
+  color: #1d3354;
 }
 
 .admin-tracker__actions {
@@ -204,7 +204,7 @@
   height: 34px;
   padding: 0 0.8rem;
   border-radius: 999px;
-  border: 1px solid rgba(102, 0, 51, 0.26);
+  border: 1px solid rgba(6, 36, 102, 0.31);
   background: rgba(255, 255, 255, 0.9);
   color: var(--burgundy-primary);
   font-family: inherit;

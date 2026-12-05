@@ -19,6 +19,21 @@ const categoryProductSchema = new mongoose.Schema(
   { _id: true }
 );
 
+const linkedProductSchema = new mongoose.Schema(
+  {
+    productId: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    hidden: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  { _id: false }
+);
+
 const categorySchema = new mongoose.Schema(
   {
     name: {
@@ -53,6 +68,10 @@ const categorySchema = new mongoose.Schema(
     visibleOnHome: {
       type: Boolean,
       default: true,
+    },
+    linkedProducts: {
+      type: [linkedProductSchema],
+      default: [],
     },
     products: {
       type: [categoryProductSchema],

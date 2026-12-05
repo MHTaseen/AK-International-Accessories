@@ -30,7 +30,8 @@ const GlassShowcase = memo(function GlassShowcase({
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
 
-  // Draft new slide form inside modal
+  // Draft / edit slide form inside modal
+  const [editingSlideId, setEditingSlideId] = useState(null);
   const [draftImageUrl, setDraftImageUrl] = useState('');
   const [draftTitle, setDraftTitle] = useState('');
   const [draftCategoryId, setDraftCategoryId] = useState('');
@@ -116,6 +117,25 @@ const GlassShowcase = memo(function GlassShowcase({
     event.stopPropagation();
     setEditingSlot(slotObj.slot);
     setEditSlides(slotObj.slides.map((s) => ({ ...s })));
+    setEditingSlideId(null);
+    setDraftImageUrl('');
+    setDraftTitle('');
+    setDraftCategoryId('');
+    setDraftProductId('');
+    setError('');
+  };
+
+  const startEditSlide = (slide) => {
+    setEditingSlideId(slide.id);
+    setDraftImageUrl(slide.imageUrl || '');
+    setDraftTitle(slide.title || '');
+    setDraftCategoryId(slide.categoryId || '');
+    setDraftProductId(slide.productId || '');
+    setError('');
+  };
+
+  const cancelEditSlide = () => {
+    setEditingSlideId(null);
     setDraftImageUrl('');
     setDraftTitle('');
     setDraftCategoryId('');
@@ -174,16 +194,33 @@ const GlassShowcase = memo(function GlassShowcase({
     }
 
     const catName = categories.find((c) => c.id === draftCategoryId)?.name || '';
-    setEditSlides((prev) => [
-      ...prev,
-      {
-        id: `slide-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        imageUrl: draftImageUrl,
-        title: draftTitle.trim() || catName,
-        categoryId: draftCategoryId,
-        productId: draftProductId,
-      },
-    ]);
+    if (editingSlideId) {
+      setEditSlides((prev) =>
+        prev.map((s) =>
+          s.id === editingSlideId
+            ? {
+                ...s,
+                imageUrl: draftImageUrl,
+                title: draftTitle.trim() || catName,
+                categoryId: draftCategoryId,
+                productId: draftProductId,
+              }
+            : s
+        )
+      );
+      setEditingSlideId(null);
+    } else {
+      setEditSlides((prev) => [
+        ...prev,
+        {
+          id: `slide-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          imageUrl: draftImageUrl,
+          title: draftTitle.trim() || catName,
+          categoryId: draftCategoryId,
+          productId: draftProductId,
+        },
+      ]);
+    }
     setDraftImageUrl('');
     setDraftTitle('');
     setDraftProductId('');
@@ -192,6 +229,7 @@ const GlassShowcase = memo(function GlassShowcase({
 
   const handleRemoveDraftSlide = (slideId) => {
     setEditSlides((prev) => prev.filter((s) => s.id !== slideId));
+    if (editingSlideId === slideId) cancelEditSlide();
   };
 
   const handleSaveSlot = async (event) => {
@@ -276,6 +314,13 @@ const GlassShowcase = memo(function GlassShowcase({
                 >
                   {slotObj.slides.map((slide) => (
                     <div key={slide.id} className="glass-panel__slide">
+                      <img
+                        src={slide.imageUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="glass-panel__bg-ambient"
+                        decoding="async"
+                      />
                       <img
                         src={slide.imageUrl}
                         alt={slide.title || 'Featured category'}
@@ -369,6 +414,13 @@ const GlassShowcase = memo(function GlassShowcase({
                       </div>
                       <button
                         type="button"
+                        className="showcase-modal__slide-edit"
+                        onClick={() => startEditSlide(s)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
                         className="showcase-modal__slide-remove"
                         onClick={() => handleRemoveDraftSlide(s.id)}
                         aria-label="Remove slide"
@@ -381,9 +433,11 @@ const GlassShowcase = memo(function GlassShowcase({
               </div>
             )}
 
-            {/* Add New Slide Builder */}
+            {/* Add / Edit Slide Builder */}
             <div className="showcase-modal__add-box">
-              <span className="showcase-modal__subhead">Add Slide to This Box</span>
+              <span className="showcase-modal__subhead">
+                {editingSlideId ? 'Edit Selected Slide' : 'Add Slide to This Box'}
+              </span>
 
               <div className="showcase-modal__field">
                 <label className="showcase-modal__label" htmlFor="sc-category">
@@ -477,14 +531,25 @@ const GlassShowcase = memo(function GlassShowcase({
                 />
               </div>
 
-              <button
-                type="button"
-                className="showcase-modal__add-slide-btn"
-                onClick={handleAddSlideToDraft}
-                disabled={uploading}
-              >
-                + Add Slide to Box
-              </button>
+              <div className="showcase-modal__upload-row">
+                <button
+                  type="button"
+                  className="showcase-modal__add-slide-btn"
+                  onClick={handleAddSlideToDraft}
+                  disabled={uploading}
+                >
+                  {editingSlideId ? 'Update Slide' : '+ Add Slide to Box'}
+                </button>
+                {editingSlideId && (
+                  <button
+                    type="button"
+                    className="showcase-modal__clear"
+                    onClick={cancelEditSlide}
+                  >
+                    Cancel Edit
+                  </button>
+                )}
+              </div>
             </div>
 
             {error && (

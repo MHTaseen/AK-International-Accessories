@@ -1,0 +1,1033 @@
+/* ==========================================================================
+   Live Theme Preview Overrides
+   05. Carbon & Crimson Flagship  [data-theme="carbon-crimson"]
+   03. Emerald Titanium & Ivory   [data-theme="emerald-ivory"]
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   05. CARBON & CRIMSON FLAGSHIP
+   -------------------------------------------------------------------------- */
+:root[data-theme='carbon-crimson'] {
+  --navy-deep: #14161a;
+  --navy-mid: #1f232b;
+  --navy-light: #2d333f;
+  --silver-bright: #f6f7f9;
+  --silver-mid: #525866;
+  --silver-muted: rgba(200, 30, 43, 0.14);
+  --brand-logo-color: #c81e2b;
+  --burgundy-primary: #c81e2b;
+  --burgundy-rich: #c81e2b;
+  --burgundy-deep: #8f111b;
+  --burgundy-glow: rgba(200, 30, 43, 0.34);
+  --glass-nav-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(244, 245, 248, 0.9) 55%,
+    rgba(255, 255, 255, 0.94) 100%
+  );
+  --glass-border: rgba(20, 22, 26, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.96);
+}
+
+:root[data-theme='carbon-crimson'] body {
+  color: #14161a;
+  background-color: #eceef2;
+  background-image:
+    radial-gradient(ellipse 58% 42% at 8% 12%, rgba(200, 30, 43, 0.08) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 42% at 92% 16%, rgba(255, 255, 255, 0.85) 0%, transparent 60%),
+    radial-gradient(ellipse 62% 48% at 86% 88%, rgba(20, 22, 26, 0.09) 0%, transparent 65%),
+    linear-gradient(160deg, #f7f8fa 0%, #eef0f4 50%, #e4e7ed 100%);
+}
+
+:root[data-theme='carbon-crimson'] .glass-navbar {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(200, 30, 43, 0.18),
+    0 10px 28px rgba(20, 22, 26, 0.14);
+}
+
+:root[data-theme='carbon-crimson'] .glass-navbar__brand-sub {
+  color: #14161a;
+}
+
+:root[data-theme='carbon-crimson'] .category-navbar {
+  background: linear-gradient(
+    135deg,
+    rgba(20, 22, 26, 0.97) 0%,
+    rgba(30, 34, 42, 0.96) 62%,
+    rgba(46, 51, 61, 0.94) 100%
+  );
+  border-bottom: 1px solid rgba(200, 30, 43, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 26px rgba(10, 12, 16, 0.34);
+}
+
+:root[data-theme='carbon-crimson'] .category-navbar__btn:hover,
+:root[data-theme='carbon-crimson'] .category-navbar__btn.is-open {
+  background: linear-gradient(135deg, #c81e2b 0%, #8f111b 100%);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+:root[data-theme='carbon-crimson'] .glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(242, 244, 248, 0.84) 55%,
+    rgba(228, 231, 238, 0.88) 100%
+  );
+  border-color: rgba(20, 22, 26, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 16px 38px rgba(20, 22, 26, 0.14);
+}
+
+:root[data-theme='carbon-crimson'] .feature-box {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(243, 245, 248, 0.88) 100%
+  );
+  border-color: rgba(20, 22, 26, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(200, 30, 43, 0.16),
+    0 12px 28px rgba(20, 22, 26, 0.1);
+}
+
+:root[data-theme='carbon-crimson'] .feature-box:hover {
+  border-color: rgba(200, 30, 43, 0.45);
+}
+
+:root[data-theme='carbon-crimson'] .home-category-card {
+  background: linear-gradient(
+    145deg,
+    rgba(24, 27, 34, 0.96) 0%,
+    rgba(18, 20, 25, 0.95) 68%,
+    rgba(42, 46, 56, 0.88) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 18px 42px rgba(10, 12, 16, 0.28);
+}
+
+:root[data-theme='carbon-crimson'] .home-category-card__accent {
+  background: linear-gradient(180deg, #e02433 0%, #8f111b 100%);
+  box-shadow: 0 0 12px rgba(200, 30, 43, 0.6);
+}
+
+:root[data-theme='carbon-crimson'] .home-category-card__hide-btn {
+  background: rgba(200, 30, 43, 0.72);
+}
+
+:root[data-theme='carbon-crimson'] .glass-footer {
+  background: linear-gradient(
+    145deg,
+    rgba(20, 22, 26, 0.98) 0%,
+    rgba(14, 16, 20, 0.98) 65%,
+    rgba(36, 40, 48, 0.94) 100%
+  );
+  border-top: 2px solid rgba(200, 30, 43, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 -12px 32px rgba(10, 12, 16, 0.34);
+}
+
+:root[data-theme='carbon-crimson'] .glass-footer__col {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   03. EMERALD TITANIUM & WARM IVORY
+   -------------------------------------------------------------------------- */
+:root[data-theme='emerald-ivory'] {
+  --navy-deep: #122621;
+  --navy-mid: #0b463b;
+  --navy-light: #136152;
+  --silver-bright: #faf9f6;
+  --silver-mid: #4a635d;
+  --silver-muted: rgba(11, 70, 59, 0.15);
+  --brand-logo-color: #0b463b;
+  --burgundy-primary: #0b463b;
+  --burgundy-rich: #0b463b;
+  --burgundy-deep: #062c25;
+  --burgundy-glow: rgba(11, 70, 59, 0.34);
+  --glass-nav-bg: linear-gradient(
+    135deg,
+    rgba(252, 251, 248, 0.92) 0%,
+    rgba(241, 239, 232, 0.88) 55%,
+    rgba(249, 248, 244, 0.92) 100%
+  );
+  --glass-border: rgba(11, 70, 59, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.94);
+}
+
+:root[data-theme='emerald-ivory'] body {
+  color: #122621;
+  background-color: #f2f0ea;
+  background-image:
+    radial-gradient(ellipse 62% 45% at 8% 14%, rgba(11, 70, 59, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 56% 44% at 92% 16%, rgba(255, 254, 250, 0.85) 0%, transparent 60%),
+    radial-gradient(ellipse 68% 52% at 85% 88%, rgba(11, 70, 59, 0.16) 0%, transparent 65%),
+    linear-gradient(155deg, #faf9f6 0%, #f1efe8 50%, #e6e3d8 100%);
+}
+
+:root[data-theme='emerald-ivory'] .glass-navbar {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(11, 70, 59, 0.22),
+    0 12px 32px rgba(6, 44, 37, 0.18);
+}
+
+:root[data-theme='emerald-ivory'] .glass-navbar__brand-sub {
+  color: #2f5c52;
+}
+
+:root[data-theme='emerald-ivory'] .category-navbar {
+  background: linear-gradient(
+    135deg,
+    rgba(11, 70, 59, 0.97) 0%,
+    rgba(6, 44, 37, 0.96) 62%,
+    rgba(196, 214, 208, 0.28) 100%
+  );
+  border-bottom: 1px solid rgba(216, 239, 233, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 248, 244, 0.24),
+    0 10px 30px rgba(6, 44, 37, 0.38);
+}
+
+:root[data-theme='emerald-ivory'] .category-navbar__btn:hover,
+:root[data-theme='emerald-ivory'] .category-navbar__btn.is-open {
+  background: linear-gradient(135deg, #136152 0%, #062c25 100%);
+  border-color: rgba(216, 239, 233, 0.5);
+}
+
+:root[data-theme='emerald-ivory'] .glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 254, 250, 0.86) 0%,
+    rgba(242, 244, 240, 0.76) 52%,
+    rgba(11, 70, 59, 0.12) 100%
+  );
+  border-color: rgba(11, 70, 59, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 18px 42px rgba(6, 44, 37, 0.18);
+}
+
+:root[data-theme='emerald-ivory'] .feature-box {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 254, 250, 0.92) 0%,
+    rgba(241, 239, 232, 0.84) 100%
+  );
+  border-color: rgba(11, 70, 59, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(11, 70, 59, 0.16),
+    0 14px 32px rgba(6, 44, 37, 0.14);
+}
+
+:root[data-theme='emerald-ivory'] .feature-box:hover {
+  border-color: rgba(11, 70, 59, 0.48);
+}
+
+:root[data-theme='emerald-ivory'] .home-category-card {
+  background: linear-gradient(
+    145deg,
+    rgba(11, 70, 59, 0.95) 0%,
+    rgba(6, 44, 37, 0.92) 62%,
+    rgba(220, 232, 226, 0.28) 100%
+  );
+  border-color: rgba(232, 244, 239, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 250, 248, 0.32),
+    0 18px 44px rgba(6, 44, 37, 0.34);
+}
+
+:root[data-theme='emerald-ivory'] .home-category-card__accent {
+  background: linear-gradient(180deg, #d8efe9 0%, #0b463b 100%);
+  box-shadow: 0 0 12px rgba(216, 239, 233, 0.55);
+}
+
+:root[data-theme='emerald-ivory'] .home-category-card__hide-btn {
+  background: rgba(6, 44, 37, 0.65);
+}
+
+:root[data-theme='emerald-ivory'] .glass-footer {
+  background: linear-gradient(
+    145deg,
+    rgba(11, 70, 59, 0.97) 0%,
+    rgba(6, 44, 37, 0.96) 60%,
+    rgba(216, 232, 226, 0.22) 100%
+  );
+  border-top: 1px solid rgba(216, 239, 233, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 250, 246, 0.26),
+    0 -12px 34px rgba(6, 44, 37, 0.34);
+}
+
+/* --------------------------------------------------------------------------
+   06. QUANTUM PRISM — ULTRA-FUTURISTIC SHINY HOLO GLASS
+   -------------------------------------------------------------------------- */
+:root[data-theme='quantum-prism'] {
+  --navy-deep: #f8fafc;
+  --navy-mid: #e2e8f0;
+  --navy-light: #38bdf8;
+  --silver-bright: #ffffff;
+  --silver-mid: #94a3b8;
+  --silver-muted: rgba(56, 189, 248, 0.24);
+  --brand-logo-color: #38bdf8;
+  --burgundy-primary: #38bdf8;
+  --burgundy-rich: #00d4ff;
+  --burgundy-deep: #6366f1;
+  --burgundy-glow: rgba(0, 212, 255, 0.52);
+  --glass-nav-bg: linear-gradient(
+    135deg,
+    rgba(9, 14, 32, 0.86) 0%,
+    rgba(15, 23, 52, 0.82) 50%,
+    rgba(22, 16, 56, 0.86) 100%
+  );
+  --glass-border: rgba(56, 189, 248, 0.32);
+  --glass-highlight: rgba(255, 255, 255, 0.28);
+}
+
+:root[data-theme='quantum-prism'] body {
+  color: #f8fafc;
+  background-color: #050814;
+  background-image:
+    radial-gradient(ellipse 56% 42% at 10% 8%, rgba(0, 229, 255, 0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 52% 40% at 90% 12%, rgba(168, 85, 247, 0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 62% 48% at 50% 55%, rgba(59, 130, 246, 0.16) 0%, transparent 64%),
+    radial-gradient(ellipse 58% 45% at 85% 92%, rgba(0, 212, 255, 0.2) 0%, transparent 62%),
+    linear-gradient(155deg, #040712 0%, #091026 48%, #070b1c 100%);
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 212, 255, 0.42),
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(0, 212, 255, 0.16);
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar::before {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 212, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(168, 85, 247, 0.14) 72%,
+    rgba(0, 212, 255, 0.12) 100%
+  );
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar__logo {
+  background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 50%, #a855f7 100%);
+  filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.55));
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar__brand-name {
+  background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 52%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.36));
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar__brand-sub {
+  color: #7dd3fc;
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar__search {
+  background: rgba(15, 23, 48, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 20px rgba(0, 212, 255, 0.14);
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar__search-icon,
+:root[data-theme='quantum-prism'] .glass-navbar__search-input {
+  color: #f8fafc;
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar__search-input::placeholder {
+  color: rgba(186, 230, 253, 0.6);
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar__search-btn {
+  background: linear-gradient(135deg, #00d4ff 0%, #6366f1 100%);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.45);
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar__action-btn,
+:root[data-theme='quantum-prism'] .glass-navbar__user-pill {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(56, 189, 248, 0.08) 100%
+  );
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  color: #f8fafc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+:root[data-theme='quantum-prism'] .glass-navbar__action-btn:hover {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.28), rgba(99, 102, 241, 0.34));
+  border-color: rgba(0, 229, 255, 0.72);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.36);
+}
+
+:root[data-theme='quantum-prism'] .category-navbar {
+  background: linear-gradient(
+    135deg,
+    rgba(8, 13, 30, 0.92) 0%,
+    rgba(18, 24, 58, 0.9) 52%,
+    rgba(30, 20, 68, 0.9) 100%
+  );
+  border-bottom: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme='quantum-prism'] .category-navbar__btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(125, 211, 252, 0.24);
+  color: #e0f2fe;
+}
+
+:root[data-theme='quantum-prism'] .category-navbar__btn:hover,
+:root[data-theme='quantum-prism'] .category-navbar__btn.is-open {
+  background: linear-gradient(135deg, #00d4ff 0%, #6366f1 100%);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.48);
+}
+
+:root[data-theme='quantum-prism'] .category-dropdown {
+  background: linear-gradient(
+    145deg,
+    rgba(11, 18, 40, 0.95) 0%,
+    rgba(19, 24, 56, 0.96) 100%
+  );
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 20px 50px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(0, 212, 255, 0.2);
+}
+
+:root[data-theme='quantum-prism'] .category-dropdown__title,
+:root[data-theme='quantum-prism'] .category-dropdown__item {
+  color: #f8fafc;
+}
+
+:root[data-theme='quantum-prism'] .category-dropdown__item:hover {
+  background: rgba(0, 212, 255, 0.18);
+  color: #7dd3fc;
+}
+
+:root[data-theme='quantum-prism'] .glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(18, 28, 60, 0.72) 0%,
+    rgba(10, 15, 34, 0.84) 55%,
+    rgba(46, 22, 84, 0.58) 100%
+  );
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(168, 85, 247, 0.35),
+    0 20px 55px rgba(0, 0, 0, 0.6),
+    0 0 30px rgba(0, 212, 255, 0.14);
+}
+
+:root[data-theme='quantum-prism'] .glass-panel:hover {
+  border-color: rgba(0, 229, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 24px 60px rgba(0, 0, 0, 0.68),
+    0 0 36px rgba(0, 212, 255, 0.28);
+}
+
+:root[data-theme='quantum-prism'] .feature-box {
+  background: linear-gradient(
+    145deg,
+    rgba(18, 28, 60, 0.76) 0%,
+    rgba(12, 18, 42, 0.86) 100%
+  );
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 14px 36px rgba(0, 0, 0, 0.48),
+    0 0 22px rgba(0, 212, 255, 0.12);
+}
+
+:root[data-theme='quantum-prism'] .feature-box:hover {
+  border-color: rgba(0, 229, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 18px 42px rgba(0, 0, 0, 0.56),
+    0 0 28px rgba(0, 212, 255, 0.32);
+}
+
+:root[data-theme='quantum-prism'] .feature-box__icon-tile {
+  background: linear-gradient(135deg, #00d4ff 0%, #6366f1 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 20px rgba(0, 212, 255, 0.45);
+}
+
+:root[data-theme='quantum-prism'] .feature-box__title {
+  color: #ffffff;
+}
+
+:root[data-theme='quantum-prism'] .feature-box__subtitle {
+  color: #93c5fd;
+}
+
+:root[data-theme='quantum-prism'] .home-category-card {
+  background: linear-gradient(
+    145deg,
+    rgba(15, 24, 54, 0.82) 0%,
+    rgba(10, 15, 36, 0.88) 58%,
+    rgba(42, 20, 78, 0.62) 100%
+  );
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 20px 52px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(99, 102, 241, 0.16);
+}
+
+:root[data-theme='quantum-prism'] .home-category-card__accent {
+  background: linear-gradient(180deg, #00f0ff 0%, #8b5cf6 100%);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.85);
+}
+
+:root[data-theme='quantum-prism'] .home-category-card__product {
+  background: linear-gradient(
+    155deg,
+    rgba(22, 34, 70, 0.86) 0%,
+    rgba(12, 18, 42, 0.92) 100%
+  );
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #f8fafc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-theme='quantum-prism'] .home-category-card__field-row {
+  border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+
+:root[data-theme='quantum-prism'] .home-category-card__field-label {
+  color: #93c5fd;
+}
+
+:root[data-theme='quantum-prism'] .home-category-card__field-value,
+:root[data-theme='quantum-prism'] .home-category-card__product-title {
+  color: #ffffff;
+}
+
+:root[data-theme='quantum-prism'] .home-category-card__product-arrow {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+}
+
+:root[data-theme='quantum-prism'] .home-category-card__book-btn,
+:root[data-theme='quantum-prism'] .products-card__book-btn {
+  background: linear-gradient(135deg, #00d4ff 0%, #6366f1 100%);
+  box-shadow: 0 0 16px rgba(0, 212, 255, 0.36);
+}
+
+:root[data-theme='quantum-prism'] .home-section-reorder__btn {
+  background: rgba(15, 23, 52, 0.82);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+}
+
+:root[data-theme='quantum-prism'] .image-train__slide {
+  border-color: rgba(56, 189, 248, 0.42);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.55),
+    0 0 20px rgba(0, 212, 255, 0.2);
+}
+
+:root[data-theme='quantum-prism'] .glass-footer {
+  background: linear-gradient(
+    145deg,
+    rgba(6, 10, 24, 0.96) 0%,
+    rgba(12, 18, 42, 0.95) 55%,
+    rgba(28, 16, 56, 0.94) 100%
+  );
+  border-top: 1px solid rgba(0, 212, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 -14px 40px rgba(0, 0, 0, 0.6),
+    0 -2px 24px rgba(0, 212, 255, 0.16);
+}
+
+:root[data-theme='quantum-prism'] .glass-footer__col {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(56, 189, 248, 0.24);
+}
+
+/* Quantum Prism: Full contrast & dark-glass overrides for ALL pages, cards, inputs & modals */
+:root[data-theme='quantum-prism'] .admin-cats__card,
+:root[data-theme='quantum-prism'] .admin-tracker__card,
+:root[data-theme='quantum-prism'] .products-page__empty,
+:root[data-theme='quantum-prism'] .product-card,
+:root[data-theme='quantum-prism'] .product-detail__card,
+:root[data-theme='quantum-prism'] .auth-modal,
+:root[data-theme='quantum-prism'] .cart-drawer,
+:root[data-theme='quantum-prism'] .cart-modal,
+:root[data-theme='quantum-prism'] .feature-modal,
+:root[data-theme='quantum-prism'] .footer-modal,
+:root[data-theme='quantum-prism'] .showcase-modal,
+:root[data-theme='quantum-prism'] .train-modal,
+:root[data-theme='quantum-prism'] .product-modal,
+:root[data-theme='quantum-prism'] .wa-modal,
+:root[data-theme='quantum-prism'] .category-popover,
+:root[data-theme='quantum-prism'] .admin-cats__warning-modal {
+  background: linear-gradient(
+    145deg,
+    rgba(14, 22, 50, 0.94) 0%,
+    rgba(9, 14, 34, 0.96) 100%
+  );
+  border-color: rgba(56, 189, 248, 0.34);
+  color: #f8fafc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 20px 54px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(0, 212, 255, 0.14);
+}
+
+:root[data-theme='quantum-prism'] .admin-cats__item,
+:root[data-theme='quantum-prism'] .admin-tracker__item,
+:root[data-theme='quantum-prism'] .cart-drawer__item,
+:root[data-theme='quantum-prism'] .showcase-modal__slide-item,
+:root[data-theme='quantum-prism'] .product-detail__field-row,
+:root[data-theme='quantum-prism'] .product-detail__related-card,
+:root[data-theme='quantum-prism'] .product-modal__media-chip,
+:root[data-theme='quantum-prism'] .product-modal__link-row,
+:root[data-theme='quantum-prism'] .feature-modal__icon-choice {
+  background: rgba(22, 34, 70, 0.84);
+  border-color: rgba(56, 189, 248, 0.28);
+  color: #f8fafc;
+}
+
+:root[data-theme='quantum-prism'] .admin-cats__subtitle,
+:root[data-theme='quantum-prism'] .admin-cats__hint,
+:root[data-theme='quantum-prism'] .admin-cats__empty,
+:root[data-theme='quantum-prism'] .admin-cats__product-count,
+:root[data-theme='quantum-prism'] .admin-cats__badge.is-hidden,
+:root[data-theme='quantum-prism'] .admin-tracker__subtitle,
+:root[data-theme='quantum-prism'] .admin-tracker__empty,
+:root[data-theme='quantum-prism'] .admin-tracker__time,
+:root[data-theme='quantum-prism'] .admin-tracker__contact-row,
+:root[data-theme='quantum-prism'] .auth-modal__hint,
+:root[data-theme='quantum-prism'] .cart-modal__subtitle,
+:root[data-theme='quantum-prism'] .cart-drawer__empty,
+:root[data-theme='quantum-prism'] .cart-drawer__item-meta,
+:root[data-theme='quantum-prism'] .category-dropdown__subhead,
+:root[data-theme='quantum-prism'] .category-dropdown__empty,
+:root[data-theme='quantum-prism'] .showcase-modal__slide-meta span,
+:root[data-theme='quantum-prism'] .image-train__empty,
+:root[data-theme='quantum-prism'] .product-detail__field-label,
+:root[data-theme='quantum-prism'] .products-page__subtitle,
+:root[data-theme='quantum-prism'] .products-page__empty-text,
+:root[data-theme='quantum-prism'] .product-card__field-label,
+:root[data-theme='quantum-prism'] .product-modal__empty-hint,
+:root[data-theme='quantum-prism'] .wa-modal__hint {
+  color: #cbd5e1;
+}
+
+:root[data-theme='quantum-prism'] .auth-modal__label,
+:root[data-theme='quantum-prism'] .feature-modal__label,
+:root[data-theme='quantum-prism'] .footer-modal__label,
+:root[data-theme='quantum-prism'] .showcase-modal__label,
+:root[data-theme='quantum-prism'] .train-modal__label,
+:root[data-theme='quantum-prism'] .product-modal__label {
+  color: #e2e8f0;
+}
+
+:root[data-theme='quantum-prism'] .admin-cats__back-btn,
+:root[data-theme='quantum-prism'] .admin-cats__small-btn,
+:root[data-theme='quantum-prism'] .admin-cats__warning-cancel,
+:root[data-theme='quantum-prism'] .admin-tracker__btn,
+:root[data-theme='quantum-prism'] .admin-tracker__small-btn,
+:root[data-theme='quantum-prism'] .products-page__back-btn,
+:root[data-theme='quantum-prism'] .product-card__btn,
+:root[data-theme='quantum-prism'] .product-detail__nav-btn,
+:root[data-theme='quantum-prism'] .image-train__edit-btn,
+:root[data-theme='quantum-prism'] .showcase-modal__slide-edit,
+:root[data-theme='quantum-prism'] .showcase-modal__upload-btn,
+:root[data-theme='quantum-prism'] .train-modal__upload-btn,
+:root[data-theme='quantum-prism'] .feature-modal__upload-btn,
+:root[data-theme='quantum-prism'] .auth-modal__close,
+:root[data-theme='quantum-prism'] .cart-drawer__close,
+:root[data-theme='quantum-prism'] .cart-modal__cancel,
+:root[data-theme='quantum-prism'] .category-popover__cancel,
+:root[data-theme='quantum-prism'] .feature-modal__close,
+:root[data-theme='quantum-prism'] .feature-modal__cancel,
+:root[data-theme='quantum-prism'] .footer-modal__close,
+:root[data-theme='quantum-prism'] .footer-modal__cancel,
+:root[data-theme='quantum-prism'] .showcase-modal__close,
+:root[data-theme='quantum-prism'] .showcase-modal__cancel,
+:root[data-theme='quantum-prism'] .train-modal__close,
+:root[data-theme='quantum-prism'] .train-modal__cancel,
+:root[data-theme='quantum-prism'] .product-modal__close,
+:root[data-theme='quantum-prism'] .product-modal__cancel,
+:root[data-theme='quantum-prism'] .wa-modal__close,
+:root[data-theme='quantum-prism'] .wa-modal__cancel {
+  background: rgba(22, 34, 70, 0.9);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #e0f2fe;
+}
+
+:root[data-theme='quantum-prism'] .admin-cats__back-btn:hover,
+:root[data-theme='quantum-prism'] .admin-cats__small-btn:hover,
+:root[data-theme='quantum-prism'] .admin-tracker__btn:hover,
+:root[data-theme='quantum-prism'] .admin-tracker__small-btn:hover,
+:root[data-theme='quantum-prism'] .products-page__back-btn:hover,
+:root[data-theme='quantum-prism'] .product-card__btn:hover,
+:root[data-theme='quantum-prism'] .product-detail__nav-btn:hover {
+  background: linear-gradient(135deg, #00d4ff 0%, #6366f1 100%);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #ffffff;
+}
+
+:root[data-theme='quantum-prism'] .admin-cats__input,
+:root[data-theme='quantum-prism'] .auth-modal__input,
+:root[data-theme='quantum-prism'] .cart-modal__input,
+:root[data-theme='quantum-prism'] .category-popover__input,
+:root[data-theme='quantum-prism'] .feature-modal__input,
+:root[data-theme='quantum-prism'] .footer-modal__textarea,
+:root[data-theme='quantum-prism'] .showcase-modal__select,
+:root[data-theme='quantum-prism'] .train-modal__input,
+:root[data-theme='quantum-prism'] .product-modal__input,
+:root[data-theme='quantum-prism'] .wa-modal__input,
+:root[data-theme='quantum-prism'] .glass-navbar__search:focus-within {
+  background: rgba(8, 13, 30, 0.9);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #ffffff;
+  color-scheme: dark;
+}
+
+:root[data-theme='quantum-prism'] .theme-switcher {
+  background: rgba(11, 18, 40, 0.9);
+  border-color: rgba(56, 189, 248, 0.36);
+}
+
+:root[data-theme='quantum-prism'] .theme-switcher__title {
+  color: #e0f2fe;
+}
+
+:root[data-theme='quantum-prism'] .theme-switcher__btn {
+  background: rgba(22, 34, 70, 0.85);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #e0f2fe;
+}
+
+/* --------------------------------------------------------------------------
+   07. CARBON & CRIMSON PRO — STYLISH FLAGSHIP EDITION
+   -------------------------------------------------------------------------- */
+:root[data-theme='carbon-crimson-pro'] {
+  --navy-deep: #111318;
+  --navy-mid: #1c2029;
+  --navy-light: #2b303d;
+  --silver-bright: #f8f9fc;
+  --silver-mid: #525969;
+  --silver-muted: rgba(225, 29, 72, 0.14);
+  --brand-logo-color: #d91638;
+  --burgundy-primary: #d91638;
+  --burgundy-rich: #e11d48;
+  --burgundy-deep: #881337;
+  --burgundy-glow: rgba(225, 29, 72, 0.4);
+  --glass-nav-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(246, 247, 251, 0.9) 55%,
+    rgba(255, 255, 255, 0.95) 100%
+  );
+  --glass-border: rgba(17, 19, 24, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.98);
+}
+
+:root[data-theme='carbon-crimson-pro'] body {
+  color: #111318;
+  background-color: #eceff4;
+  background-image:
+    radial-gradient(ellipse 52% 38% at 6% 8%, rgba(225, 29, 72, 0.11) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 38% at 94% 12%, rgba(255, 255, 255, 0.92) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 45% at 88% 90%, rgba(17, 19, 24, 0.11) 0%, transparent 64%),
+    linear-gradient(155deg, #f8f9fc 0%, #eef0f5 50%, #e3e6ee 100%);
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-navbar {
+  border-bottom: 1px solid rgba(225, 29, 72, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 0 rgba(225, 29, 72, 0.26),
+    0 12px 32px rgba(17, 19, 24, 0.12);
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-navbar__logo {
+  background: linear-gradient(135deg, #f43f5e 0%, #d91638 52%, #881337 100%);
+  filter: drop-shadow(0 2px 8px rgba(225, 29, 72, 0.34));
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-navbar__brand-name {
+  background: linear-gradient(90deg, #111318 0%, #b91c3a 58%, #e11d48 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-navbar__brand-sub {
+  color: #111318;
+  letter-spacing: 0.26em;
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-navbar__search {
+  background: rgba(244, 246, 250, 0.92);
+  border: 1px solid rgba(17, 19, 24, 0.14);
+  box-shadow:
+    inset 0 1px 2px rgba(17, 19, 24, 0.05),
+    0 4px 14px rgba(17, 19, 24, 0.06);
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-navbar__search:focus-within {
+  background: #ffffff;
+  border-color: rgba(225, 29, 72, 0.55);
+  box-shadow:
+    0 0 0 3px rgba(225, 29, 72, 0.14),
+    0 8px 22px rgba(17, 19, 24, 0.08);
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-navbar__search-btn {
+  background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.36);
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-navbar__action-btn {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(17, 19, 24, 0.13);
+  color: #111318;
+  box-shadow: 0 3px 10px rgba(17, 19, 24, 0.06);
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-navbar__action-btn:hover {
+  background: linear-gradient(135deg, #171a22 0%, #272c38 100%);
+  border-color: rgba(225, 29, 72, 0.55);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(17, 19, 24, 0.22);
+}
+
+:root[data-theme='carbon-crimson-pro'] .category-navbar {
+  background: linear-gradient(
+    135deg,
+    rgba(13, 15, 20, 0.98) 0%,
+    rgba(22, 25, 34, 0.97) 58%,
+    rgba(42, 18, 28, 0.96) 100%
+  );
+  border-bottom: 1px solid rgba(225, 29, 72, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 30px rgba(8, 10, 14, 0.34);
+}
+
+:root[data-theme='carbon-crimson-pro'] .category-navbar__btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f1f5f9;
+}
+
+:root[data-theme='carbon-crimson-pro'] .category-navbar__btn:hover,
+:root[data-theme='carbon-crimson-pro'] .category-navbar__btn.is-open {
+  background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  box-shadow: 0 4px 18px rgba(225, 29, 72, 0.48);
+  transform: translateY(-1px);
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(24, 27, 36, 0.92) 0%,
+    rgba(15, 17, 23, 0.95) 65%,
+    rgba(48, 16, 28, 0.88) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(225, 29, 72, 0.32),
+    0 20px 48px rgba(10, 12, 18, 0.28);
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-panel:hover {
+  transform: translateY(-3px);
+  border-color: rgba(225, 29, 72, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 24px 54px rgba(10, 12, 18, 0.34),
+    0 0 26px rgba(225, 29, 72, 0.2);
+}
+
+:root[data-theme='carbon-crimson-pro'] .feature-box {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(245, 247, 251, 0.9) 100%
+  );
+  border: 1px solid rgba(17, 19, 24, 0.09);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 0 rgba(225, 29, 72, 0.2),
+    0 12px 28px rgba(17, 19, 24, 0.09);
+}
+
+:root[data-theme='carbon-crimson-pro'] .feature-box:hover {
+  transform: translateY(-3px);
+  border-color: rgba(225, 29, 72, 0.48);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 18px 36px rgba(17, 19, 24, 0.14),
+    0 0 20px rgba(225, 29, 72, 0.14);
+}
+
+:root[data-theme='carbon-crimson-pro'] .feature-box__icon-tile {
+  background: linear-gradient(135deg, #171a22 0%, #e11d48 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 18px rgba(225, 29, 72, 0.3);
+}
+
+:root[data-theme='carbon-crimson-pro'] .feature-box__title {
+  color: #111318;
+}
+
+:root[data-theme='carbon-crimson-pro'] .feature-box__subtitle {
+  color: #525969;
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card {
+  background: linear-gradient(
+    145deg,
+    rgba(17, 19, 24, 0.97) 0%,
+    rgba(25, 29, 38, 0.96) 62%,
+    rgba(56, 18, 30, 0.92) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(225, 29, 72, 0.35),
+    0 20px 46px rgba(10, 12, 18, 0.26);
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__accent {
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 55%, #881337 100%);
+  box-shadow: 0 0 14px rgba(225, 29, 72, 0.72);
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__product {
+  background: linear-gradient(
+    165deg,
+    rgba(30, 34, 46, 0.94) 0%,
+    rgba(17, 19, 27, 0.98) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 34px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__product:hover {
+  transform: translateY(-4px);
+  border-color: rgba(225, 29, 72, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 20px 44px rgba(0, 0, 0, 0.52),
+    0 0 24px rgba(225, 29, 72, 0.22);
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__sub-badge--overlay {
+  background: rgba(15, 17, 24, 0.72);
+  border-color: rgba(225, 29, 72, 0.55);
+  color: #ffe4e6;
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__product-title {
+  color: #ffffff;
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__product-arrow {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fda4af;
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__specs {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__field-label {
+  color: #94a3b8;
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__field-value {
+  color: #f8fafc;
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__book-btn,
+:root[data-theme='carbon-crimson-pro'] .products-card__book-btn {
+  background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 18px rgba(225, 29, 72, 0.34);
+}
+
+:root[data-theme='carbon-crimson-pro'] .home-category-card__hide-btn {
+  background: rgba(225, 29, 72, 0.78);
+}
+
+:root[data-theme='carbon-crimson-pro'] .image-train__slide {
+  border-color: rgba(17, 19, 24, 0.16);
+  box-shadow: 0 12px 28px rgba(17, 19, 24, 0.24);
+}
+
+:root[data-theme='carbon-crimson-pro'] .image-train__slide:hover {
+  border-color: rgba(225, 29, 72, 0.7);
+  box-shadow:
+    0 16px 34px rgba(17, 19, 24, 0.3),
+    0 0 18px rgba(225, 29, 72, 0.24);
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-footer {
+  background: linear-gradient(
+    145deg,
+    rgba(13, 15, 20, 0.99) 0%,
+    rgba(20, 23, 31, 0.98) 62%,
+    rgba(46, 16, 26, 0.96) 100%
+  );
+  border-top: 2px solid rgba(225, 29, 72, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 -14px 36px rgba(8, 10, 14, 0.32);
+}
+
+:root[data-theme='carbon-crimson-pro'] .glass-footer__col {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+
+

@@ -1,26 +1,26 @@
 :root {
-  /* Luxury 50/50 Metallic Silver & Deep Burgundy (#660033) Glass Palette */
-  --navy-deep: #240414;
-  --navy-mid: #3a001e;
-  --navy-light: #56002b;
-  --silver-bright: #eceff4;
-  --silver-mid: #5a4650;
-  --silver-muted: rgba(102, 0, 51, 0.16);
-  --brand-logo-color: #6a1d1b;
-  --burgundy-primary: #660033;
-  --burgundy-rich: #660033;
-  --burgundy-deep: #440022;
-  --burgundy-glow: rgba(102, 0, 51, 0.36);
+  /* Luxury 50/50 Metallic Silver & Deep Navy Blue (#062466) Glass Palette */
+  --navy-deep: #030e26;
+  --navy-mid: #051a4a;
+  --navy-light: #0a3585;
+  --silver-bright: #f4f6fa;
+  --silver-mid: #465368;
+  --silver-muted: rgba(6, 36, 102, 0.19);
+  --brand-logo-color: #062466;
+  --burgundy-primary: #062466;
+  --burgundy-rich: #062466;
+  --burgundy-deep: #03123a;
+  --burgundy-glow: rgba(6, 36, 102, 0.43);
   --white-pure: #ffffff;
 
   /* Frosted Metallic Silver Glass Top Navbar */
   --glass-nav-bg: linear-gradient(
     135deg,
-    rgba(248, 249, 252, 0.88) 0%,
-    rgba(222, 226, 234, 0.82) 55%,
-    rgba(238, 240, 245, 0.88) 100%
+    rgba(250, 251, 253, 0.92) 0%,
+    rgba(230, 233, 239, 0.85) 55%,
+    rgba(242, 244, 248, 0.92) 100%
   );
-  --glass-border: rgba(102, 0, 51, 0.18);
+  --glass-border: rgba(6, 36, 102, 0.22);
   --glass-highlight: rgba(255, 255, 255, 0.92);
 }
 
@@ -42,12 +42,12 @@ body,
 body {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--navy-deep);
-  background-color: #d9dde5;
+  background-color: #e7ebf2;
   background-image:
-    radial-gradient(ellipse 62% 45% at 8% 14%, rgba(102, 0, 51, 0.18) 0%, transparent 62%),
+    radial-gradient(ellipse 62% 45% at 8% 14%, rgba(6, 36, 102, 0.22) 0%, transparent 62%),
     radial-gradient(ellipse 56% 44% at 92% 16%, rgba(255, 255, 255, 0.72) 0%, transparent 60%),
-    radial-gradient(ellipse 68% 52% at 85% 88%, rgba(102, 0, 51, 0.22) 0%, transparent 65%),
-    linear-gradient(155deg, #eceff4 0%, #d8dce4 48%, #c7cdd8 100%);
+    radial-gradient(ellipse 68% 52% at 85% 88%, rgba(6, 36, 102, 0.26) 0%, transparent 65%),
+    linear-gradient(155deg, #f4f6fa 0%, #e6eaf1 48%, #d9dfe8 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -100,7 +100,7 @@ body {
   height: 25px;
   padding: 0 0.65rem;
   border-radius: 999px;
-  border: 1px solid rgba(102, 0, 51, 0.28);
+  border: 1px solid rgba(6, 36, 102, 0.34);
   background: rgba(255, 255, 255, 0.78);
   color: var(--burgundy-primary);
   font-family: inherit;

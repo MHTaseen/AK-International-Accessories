@@ -17,6 +17,7 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
   const [editingId, setEditingId] = useState(null);
   const [editingName, setEditingName] = useState('');
   const [deleteWarningCat, setDeleteWarningCat] = useState(null);
+  const [duplicateWarningMsg, setDuplicateWarningMsg] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -63,8 +64,7 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
   const getParentName = (parentId) =>
     categories.find((c) => c.id === parentId)?.name || '';
 
-  const handleAddCategory = async (event) => {
-    event.preventDefault();
+  const submitCreateCategory = async (allowDuplicate = false) => {
     const trimmed = newName.trim();
     if (!trimmed) {
       setError('Category name is required.');
@@ -86,9 +86,16 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
           parentId: newParentId || null,
           visibleInNavbar: newVisibleNavbar,
           visibleOnHome: newVisibleHome,
+          allowDuplicate,
         }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 409 && data.duplicateWarning) {
+        setDuplicateWarningMsg(
+          data.error || `A category named "${trimmed}" already exists. Create it anyway?`
+        );
+        return;
+      }
       if (!res.ok) {
         setError(data.error || 'Could not create category.');
         return;
@@ -97,6 +104,7 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
         setCategories((prev) => [...prev, data.category]);
         onCategoriesChanged?.();
       }
+      setDuplicateWarningMsg('');
       setNewName('');
       setNewParentId('');
       setNewVisibleNavbar(true);
@@ -106,6 +114,11 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleAddCategory = async (event) => {
+    event.preventDefault();
+    await submitCreateCategory(false);
   };
 
   const handleToggleFlag = async (category, field) => {
@@ -186,9 +199,8 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
     setBusy(true);
     setError('');
     try {
-      const url = `/api/categories/${encodeURIComponent(categoryId)}${
-        confirmed ? '?confirm=true' : ''
-      }`;
+      const url = `/api/categories/${encodeURIComponent(categoryId)}${confirmed ? '?confirm=true' : ''
+        }`;
       const res = await fetch(url, {
         method: 'DELETE',
         headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -387,16 +399,14 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
                             </span>
                           </button>
                           <span
-                            className={`admin-cats__badge${
-                              category.visibleInNavbar !== false ? ' is-visible' : ' is-hidden'
-                            }`}
+                            className={`admin-cats__badge${category.visibleInNavbar !== false ? ' is-visible' : ' is-hidden'
+                              }`}
                           >
                             {category.visibleInNavbar !== false ? 'In Nav Bar' : 'Hidden in Nav'}
                           </span>
                           <span
-                            className={`admin-cats__badge${
-                              category.visibleOnHome !== false ? ' is-visible' : ' is-hidden'
-                            }`}
+                            className={`admin-cats__badge${category.visibleOnHome !== false ? ' is-visible' : ' is-hidden'
+                              }`}
                           >
                             {category.visibleOnHome !== false ? 'On Home' : 'Hidden on Home'}
                           </span>
@@ -446,6 +456,44 @@ const AdminCategoriesPage = memo(function AdminCategoriesPage({
           )}
         </div>
       </div>
+
+      {/* Duplicate Category Name Warning Modal (allows creating anyway) */}
+      {duplicateWarningMsg && (
+        <div
+          className="admin-cats__modal-backdrop"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="dup-cat-warning-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDuplicateWarningMsg('');
+          }}
+        >
+          <div className="admin-cats__warning-modal">
+            <h3 id="dup-cat-warning-title" className="admin-cats__warning-title">
+              Warning: Category Name Already Exists
+            </h3>
+            <p className="admin-cats__warning-text">{duplicateWarningMsg}</p>
+            <div className="admin-cats__warning-actions">
+              <button
+                type="button"
+                className="admin-cats__warning-cancel"
+                onClick={() => setDuplicateWarningMsg('')}
+                disabled={busy}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="admin-cats__warning-confirm"
+                onClick={() => submitCreateCategory(true)}
+                disabled={busy}
+              >
+                {busy ? 'Creating...' : 'Create Anyway'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Warning Pop-up Modal when Deleting a Category With Products or Subcategories */}
       {deleteWarningCat && (

@@ -83,23 +83,62 @@ async function buildCategoryMap() {
   return map;
 }
 
-// Public: returns all non-hidden products across every category (irrespective of category)
+// Helper to combine direct products of a category + its linked products
+async function listProductsWithCategoryLinks({ includeHidden, categoryId }) {
+  const categoryMap = await buildCategoryMap();
+  if (!categoryId) {
+    const raw = await listAllProductsRaw({ includeHidden, categoryId: null });
+    return raw.map((p) => serializeProduct(p, categoryMap));
+  }
+
+  const allRaw = await listAllProductsRaw({ includeHidden, categoryId: null });
+  const rawById = new Map(allRaw.map((p) => [String(p._id || p.id), p]));
+
+  const direct = allRaw
+    .filter((p) => String(p.categoryId) === String(categoryId))
+    .map((p) => ({
+      ...serializeProduct(p, categoryMap),
+      isLinked: false,
+      linkedHidden: false,
+    }));
+
+  const seen = new Set(direct.map((p) => p.id));
+  const targetCat = categoryMap.get(String(categoryId));
+  const linked = [];
+
+  for (const lp of targetCat?.linkedProducts || []) {
+    if (!includeHidden && lp.hidden) continue;
+    const pid = String(lp.productId);
+    if (seen.has(pid)) continue;
+    const found = rawById.get(pid);
+    if (found) {
+      seen.add(pid);
+      linked.push({
+        ...serializeProduct(found, categoryMap),
+        isLinked: true,
+        linkedHidden: Boolean(lp.hidden),
+      });
+    }
+  }
+
+  return [...direct, ...linked];
+}
+
+// Public: returns all non-hidden products across every category (or direct + visible linked for a categoryId)
 router.get('/', async (req, res, next) => {
   try {
     const categoryId = req.query.categoryId ? String(req.query.categoryId) : null;
-    const [categoryMap, rawProducts] = await Promise.all([
-      buildCategoryMap(),
-      listAllProductsRaw({ includeHidden: false, categoryId }),
-    ]);
-
-    const products = rawProducts.map((p) => serializeProduct(p, categoryMap));
+    const products = await listProductsWithCategoryLinks({
+      includeHidden: false,
+      categoryId,
+    });
     return res.status(200).json({ products });
   } catch (err) {
     return next(err);
   }
 });
 
-// Admin-only: returns ALL products (including hidden ones) across all categories
+// Admin-only: returns ALL products (including hidden & linked-hidden ones)
 router.get('/admin', async (req, res, next) => {
   try {
     const user = await resolveSessionUser(req);
@@ -107,12 +146,10 @@ router.get('/admin', async (req, res, next) => {
     if (user.role !== 'admin') return res.status(403).json({ error: 'Admin privilege required.' });
 
     const categoryId = req.query.categoryId ? String(req.query.categoryId) : null;
-    const [categoryMap, rawProducts] = await Promise.all([
-      buildCategoryMap(),
-      listAllProductsRaw({ includeHidden: true, categoryId }),
-    ]);
-
-    const products = rawProducts.map((p) => serializeProduct(p, categoryMap));
+    const products = await listProductsWithCategoryLinks({
+      includeHidden: true,
+      categoryId,
+    });
     return res.status(200).json({ products });
   } catch (err) {
     return next(err);

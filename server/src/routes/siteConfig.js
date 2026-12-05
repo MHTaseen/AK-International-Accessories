@@ -150,6 +150,38 @@ router.post('/image-train', adminWriteLimiter, requireAdmin, async (req, res, ne
   }
 });
 
+// Admin: edit an existing image train item (image, linked product, caption)
+router.put('/image-train/:itemId', adminWriteLimiter, requireAdmin, async (req, res, next) => {
+  try {
+    const itemId = String(req.params.itemId || '').trim();
+    const imageUrl = typeof req.body?.imageUrl === 'string' ? req.body.imageUrl.trim() : '';
+    if (!SAFE_UPLOAD_URL_REGEX.test(imageUrl)) {
+      return res.status(400).json({ error: 'Please provide a valid uploaded image.' });
+    }
+    const productId = sanitizeText(req.body?.productId || '', 80);
+    const caption = sanitizeText(req.body?.caption || '', 100);
+
+    const doc = await getOrCreateConfig();
+    const current = Array.isArray(doc.imageTrain) ? [...doc.imageTrain] : [];
+    const idx = current.findIndex((item) => item.id === itemId);
+    if (idx === -1) {
+      return res.status(404).json({ error: 'Image train item not found.' });
+    }
+
+    current[idx] = {
+      ...current[idx],
+      imageUrl,
+      productId,
+      caption,
+    };
+
+    const updated = await saveConfigPatch({ imageTrain: current });
+    return res.status(200).json({ config: serializeConfig(updated) });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 // Admin: remove an image from the moving Image Train
 router.delete('/image-train/:itemId', adminWriteLimiter, requireAdmin, async (req, res, next) => {
   try {

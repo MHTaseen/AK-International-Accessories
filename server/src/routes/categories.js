@@ -34,6 +34,12 @@ function serializeCategory(doc, attachedProducts = [], totalProductCount = 0, su
     parentId: doc.parentId ? String(doc.parentId) : null,
     visibleInNavbar: doc.visibleInNavbar !== false,
     visibleOnHome: doc.visibleOnHome !== false,
+    linkedProducts: Array.isArray(doc.linkedProducts)
+      ? doc.linkedProducts.map((lp) => ({
+          productId: String(lp.productId),
+          hidden: Boolean(lp.hidden),
+        }))
+      : [],
     productCount: totalProductCount,
     products: attachedProducts,
     subcategories,
@@ -61,12 +67,34 @@ router.get('/', async (_req, res, next) => {
       : devMemoryStore;
 
     const allPublicProducts = await listAllProductsRaw({ includeHidden: false });
+    const productById = new Map();
     const byCategory = new Map();
     for (const p of allPublicProducts) {
+      const pid = String(p._id || p.id);
+      const summary = summarizeProductForCategory(p);
+      productById.set(pid, summary);
       const cid = String(p.categoryId);
       if (!byCategory.has(cid)) byCategory.set(cid, []);
-      byCategory.get(cid).push(summarizeProductForCategory(p));
+      byCategory.get(cid).push(summary);
     }
+
+    const getCategoryProductsWithLinks = (cat) => {
+      const cid = String(cat._id || cat.id);
+      const direct = byCategory.get(cid) || [];
+      const seen = new Set(direct.map((p) => p.id));
+      const linked = [];
+      for (const lp of cat.linkedProducts || []) {
+        if (lp.hidden) continue;
+        const pid = String(lp.productId);
+        if (seen.has(pid)) continue;
+        const found = productById.get(pid);
+        if (found) {
+          seen.add(pid);
+          linked.push({ ...found, isLinked: true });
+        }
+      }
+      return [...direct, ...linked];
+    };
 
     // Group ALL child categories by parentId (each keeps its own visibleInNavbar & visibleOnHome flags)
     const childrenMap = new Map();
@@ -74,8 +102,7 @@ router.get('/', async (_req, res, next) => {
       if (cat.parentId) {
         const pid = String(cat.parentId);
         if (!childrenMap.has(pid)) childrenMap.set(pid, []);
-        const cid = String(cat._id || cat.id);
-        const prods = byCategory.get(cid) || [];
+        const prods = getCategoryProductsWithLinks(cat);
         childrenMap.get(pid).push(serializeCategory(cat, prods, prods.length, []));
       }
     }
@@ -84,7 +111,7 @@ router.get('/', async (_req, res, next) => {
       .filter((cat) => cat.visibleOnHome !== false || cat.visibleInNavbar !== false)
       .map((cat) => {
         const cid = String(cat._id || cat.id);
-        const list = byCategory.get(cid) || [];
+        const list = getCategoryProductsWithLinks(cat);
         const subs = childrenMap.get(cid) || [];
         return serializeCategory(cat, list, list.length, subs);
       });
@@ -124,7 +151,7 @@ router.get('/admin', async (req, res, next) => {
   }
 });
 
-// Admin: create a new category (top-level or nested inside a parentId)
+// Admin: create a new category (warns on duplicate name, allows creating if allowDuplicate: true)
 router.post('/', adminWriteLimiter, requireAdmin, async (req, res, next) => {
   try {
     const check = validateCategoryName(req.body?.name);
@@ -132,8 +159,8 @@ router.post('/', adminWriteLimiter, requireAdmin, async (req, res, next) => {
       return res.status(400).json({ error: check.error });
     }
 
-    const slug = toSlug(check.name);
-    if (!slug) {
+    const baseSlug = toSlug(check.name);
+    if (!baseSlug) {
       return res.status(400).json({ error: 'Category name must include letters or numbers.' });
     }
 
@@ -145,17 +172,37 @@ router.post('/', adminWriteLimiter, requireAdmin, async (req, res, next) => {
       typeof req.body?.visibleInNavbar === 'boolean' ? req.body.visibleInNavbar : true;
     const visibleOnHome =
       typeof req.body?.visibleOnHome === 'boolean' ? req.body.visibleOnHome : true;
+    const allowDuplicate = req.body?.allowDuplicate === true;
+
+    const normalizedLower = check.name.toLowerCase();
 
     if (isDbConnected()) {
-      const existing = await Category.findOne({ slug }).lean();
-      if (existing) {
-        return res.status(409).json({ error: 'A category with this name already exists.' });
+      const allDocs = await Category.find({}, { name: 1, slug: 1 }).lean();
+      const duplicateExists = allDocs.some(
+        (d) =>
+          String(d.name || '').trim().toLowerCase() === normalizedLower ||
+          d.slug === baseSlug
+      );
+
+      if (duplicateExists && !allowDuplicate) {
+        return res.status(409).json({
+          error: `A category named "${check.name}" already exists. Do you still want to create it?`,
+          duplicateWarning: true,
+        });
       }
-      const count = await Category.countDocuments();
+
+      const existingSlugs = new Set(allDocs.map((d) => d.slug));
+      let uniqueSlug = baseSlug;
+      let suffix = 2;
+      while (existingSlugs.has(uniqueSlug)) {
+        uniqueSlug = `${baseSlug}-${suffix}`;
+        suffix += 1;
+      }
+
       const created = await Category.create({
         name: check.name,
-        slug,
-        order: count,
+        slug: uniqueSlug,
+        order: allDocs.length,
         parentId: rawParentId,
         visibleInNavbar,
         visibleOnHome,
@@ -164,13 +211,30 @@ router.post('/', adminWriteLimiter, requireAdmin, async (req, res, next) => {
       return res.status(201).json({ category: serializeCategory(created, [], 0, []) });
     }
 
-    if (devMemoryStore.some((c) => c.slug === slug)) {
-      return res.status(409).json({ error: 'A category with this name already exists.' });
+    const duplicateExists = devMemoryStore.some(
+      (c) =>
+        String(c.name || '').trim().toLowerCase() === normalizedLower ||
+        c.slug === baseSlug
+    );
+    if (duplicateExists && !allowDuplicate) {
+      return res.status(409).json({
+        error: `A category named "${check.name}" already exists. Do you still want to create it?`,
+        duplicateWarning: true,
+      });
     }
+
+    const existingSlugs = new Set(devMemoryStore.map((c) => c.slug));
+    let uniqueSlug = baseSlug;
+    let suffix = 2;
+    while (existingSlugs.has(uniqueSlug)) {
+      uniqueSlug = `${baseSlug}-${suffix}`;
+      suffix += 1;
+    }
+
     const created = {
       id: crypto.randomUUID(),
       name: check.name,
-      slug,
+      slug: uniqueSlug,
       order: devMemoryStore.length,
       parentId: rawParentId,
       visibleInNavbar,
@@ -182,7 +246,10 @@ router.post('/', adminWriteLimiter, requireAdmin, async (req, res, next) => {
     return res.status(201).json({ category: serializeCategory(created, [], 0, []) });
   } catch (err) {
     if (err?.code === 11000) {
-      return res.status(409).json({ error: 'A category with this name already exists.' });
+      return res.status(409).json({
+        error: 'A category with this name already exists.',
+        duplicateWarning: true,
+      });
     }
     return next(err);
   }
@@ -263,6 +330,52 @@ router.put('/:id', adminWriteLimiter, requireAdmin, async (req, res, next) => {
     if (err?.code === 11000) {
       return res.status(409).json({ error: 'Another category with this name already exists.' });
     }
+    return next(err);
+  }
+});
+
+// Admin: manage linked products from matched/other categories (select & independently hide)
+router.put('/:id/linked-products', adminWriteLimiter, requireAdmin, async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const rawList = Array.isArray(req.body?.linkedProducts) ? req.body.linkedProducts : null;
+    if (!rawList) {
+      return res.status(400).json({ error: 'linkedProducts must be an array.' });
+    }
+    if (rawList.length > 200) {
+      return res.status(400).json({ error: 'Maximum 200 linked products per category.' });
+    }
+
+    const seen = new Set();
+    const cleaned = [];
+    for (const item of rawList) {
+      const pid = typeof item?.productId === 'string' ? item.productId.trim() : '';
+      if (!pid || seen.has(pid)) continue;
+      seen.add(pid);
+      cleaned.push({ productId: pid, hidden: Boolean(item?.hidden) });
+    }
+
+    if (isDbConnected()) {
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ error: 'Invalid category identifier.' });
+      }
+      const updated = await Category.findByIdAndUpdate(
+        id,
+        { $set: { linkedProducts: cleaned } },
+        { new: true, runValidators: true }
+      ).lean();
+      if (!updated) return res.status(404).json({ error: 'Category not found.' });
+      const count = await countProductsByCategoryId(id);
+      return res.status(200).json({ category: serializeCategory(updated, [], count, []) });
+    }
+
+    const target = devMemoryStore.find((c) => c.id === id);
+    if (!target) return res.status(404).json({ error: 'Category not found.' });
+    target.linkedProducts = cleaned;
+    persistCategories();
+    const count = await countProductsByCategoryId(id);
+    return res.status(200).json({ category: serializeCategory(target, [], count, []) });
+  } catch (err) {
     return next(err);
   }
 });

@@ -14,6 +14,7 @@ import ProductDetailPage from './components/ProductDetailPage.jsx';
 import CartDrawer from './components/CartDrawer.jsx';
 import Footer from './components/Footer.jsx';
 import WhatsAppFloat from './components/WhatsAppFloat.jsx';
+import ThemeSwitcher from './components/ThemeSwitcher.jsx';
 import AuthModal from './components/AuthModal.jsx';
 
 const DEFAULT_CONFIG = {
@@ -36,6 +37,7 @@ function AppContent() {
   const [activePage, setActivePage] = useState('home');
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [selectedProductId, setSelectedProductId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [categoriesRefreshKey, setCategoriesRefreshKey] = useState(0);
   const [siteConfig, setSiteConfig] = useState(DEFAULT_CONFIG);
   const [newTrackerCount, setNewTrackerCount] = useState(0);
@@ -86,12 +88,21 @@ function AppContent() {
   const handleNavigate = useCallback((page) => {
     if (page === 'products') {
       setSelectedCategoryId(null);
+      setSearchQuery('');
     }
     setActivePage(page);
   }, []);
 
+  const handleSearch = useCallback((query) => {
+    setSelectedCategoryId(null);
+    setSearchQuery(query);
+    setActivePage('products');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleOpenCategoryProducts = useCallback((categoryId) => {
     setSelectedCategoryId(categoryId);
+    setSearchQuery('');
     setActivePage('products');
   }, []);
 
@@ -172,6 +183,8 @@ function AppContent() {
           activePage={activePage}
           onNavigate={handleNavigate}
           newTrackerCount={newTrackerCount}
+          searchQuery={searchQuery}
+          onSearch={handleSearch}
         />
         {activePage === 'home' && (
           <CategoryNavbar
@@ -200,6 +213,8 @@ function AppContent() {
             onBackHome={() => handleNavigate('home')}
             selectedCategoryId={selectedCategoryId}
             onClearCategoryFilter={() => setSelectedCategoryId(null)}
+            searchQuery={searchQuery}
+            onClearSearch={() => setSearchQuery('')}
             onOpenProduct={handleOpenProductDetail}
             onDataChanged={handleDataChanged}
             whatsappNumber={siteConfig.whatsappNumber}
@@ -252,6 +267,7 @@ function AppContent() {
         whatsappNumber={siteConfig.whatsappNumber}
         onConfigUpdated={setSiteConfig}
       />
+      <ThemeSwitcher />
       <CartDrawer
         onOpenProduct={handleOpenProductDetail}
         whatsappNumber={siteConfig.whatsappNumber}

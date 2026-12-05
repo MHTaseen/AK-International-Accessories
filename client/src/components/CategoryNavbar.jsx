@@ -65,15 +65,14 @@ const CategoryNavbar = memo(function CategoryNavbar({
 
   const openDropdownForElement = (categoryId, element) => {
     clearCloseTimer();
-    if (element) {
+    if (element && navRef.current) {
       const rect = element.getBoundingClientRect();
-      const viewportWidth = window.innerWidth;
+      const navRect = navRef.current.getBoundingClientRect();
       const panelWidth = 250;
-      const clampedLeft = Math.max(
-        12,
-        Math.min(rect.left, viewportWidth - panelWidth - 12)
-      );
-      setDropdownPos({ left: clampedLeft, top: rect.bottom + 8 });
+      const relativeLeft = rect.left - navRect.left;
+      const maxLeft = Math.max(12, navRect.width - panelWidth - 12);
+      const clampedLeft = Math.max(12, Math.min(relativeLeft, maxLeft));
+      setDropdownPos({ left: clampedLeft, top: 0 });
     }
     setOpenCategoryId(categoryId);
   };
@@ -152,7 +151,7 @@ const CategoryNavbar = memo(function CategoryNavbar({
           className="category-dropdown"
           role="menu"
           aria-label={`${activeCategory.name} menu`}
-          style={{ left: `${dropdownPos.left}px`, top: `${dropdownPos.top}px` }}
+          style={{ left: `${dropdownPos.left}px` }}
           onMouseEnter={clearCloseTimer}
           onMouseLeave={scheduleCloseDropdown}
         >

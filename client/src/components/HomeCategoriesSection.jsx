@@ -80,6 +80,10 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
                         (m) => m.kind === 'image' || m.kind === 'video'
                       ) || null;
 
+                    const fields = product.fields || [];
+                    const primaryField = fields[0] || null;
+                    const extraFields = fields.slice(1);
+
                     return (
                       <article key={product.id} className="home-category-card__product">
                         {primaryMedia?.kind === 'image' && (
@@ -95,6 +99,19 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
                               }
                             }}
                           >
+                            {product.subcategoryName && (
+                              <span className="home-category-card__sub-badge home-category-card__sub-badge--overlay">
+                                {product.subcategoryName}
+                              </span>
+                            )}
+                            <img
+                              src={primaryMedia.url}
+                              alt=""
+                              aria-hidden="true"
+                              className="home-category-card__img-ambient"
+                              loading="lazy"
+                              decoding="async"
+                            />
                             <img
                               src={primaryMedia.url}
                               alt={product.title || category.name}
@@ -106,6 +123,11 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
                         )}
                         {primaryMedia?.kind === 'video' && (
                           <div className="home-category-card__media">
+                            {product.subcategoryName && (
+                              <span className="home-category-card__sub-badge home-category-card__sub-badge--overlay">
+                                {product.subcategoryName}
+                              </span>
+                            )}
                             <video
                               src={primaryMedia.url}
                               className="home-category-card__video"
@@ -118,25 +140,51 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
                         )}
 
                         <div className="home-category-card__product-body">
-                          {product.subcategoryName && (
+                          {!primaryMedia && product.subcategoryName && (
                             <span className="home-category-card__sub-badge">
                               {product.subcategoryName}
                             </span>
                           )}
 
-                          {(product.fields || []).map((field, idx) => (
+                          {primaryField && (
                             <div
-                              key={`${field.label}-${idx}`}
-                              className="home-category-card__field-row"
+                              className="home-category-card__product-head"
+                              onClick={() => onOpenProduct?.(product.id)}
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  onOpenProduct?.(product.id);
+                                }
+                              }}
                             >
-                              <span className="home-category-card__field-label">
-                                {field.label}
-                              </span>
-                              <span className="home-category-card__field-value">
-                                {field.value || '—'}
+                              <h3 className="home-category-card__product-title">
+                                {primaryField.value || '—'}
+                              </h3>
+                              <span className="home-category-card__product-arrow" aria-hidden="true">
+                                →
                               </span>
                             </div>
-                          ))}
+                          )}
+
+                          {extraFields.length > 0 && (
+                            <div className="home-category-card__specs">
+                              {extraFields.map((field, idx) => (
+                                <div
+                                  key={`${field.label}-${idx}`}
+                                  className="home-category-card__field-row"
+                                >
+                                  <span className="home-category-card__field-label">
+                                    {field.label}
+                                  </span>
+                                  <span className="home-category-card__field-value">
+                                    {field.value || '—'}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
 
                           <div className="home-category-card__actions">
                             <button
@@ -144,7 +192,12 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
                               className="home-category-card__book-btn"
                               onClick={() => bookProduct(product)}
                             >
-                              Book / Cart
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <circle cx="9" cy="20" r="1.4" />
+                                <circle cx="18" cy="20" r="1.4" />
+                                <path d="M2.5 4h2.8l2.2 11h11l2-8H6.3" />
+                              </svg>
+                              <span>Book / Cart</span>
                             </button>
                             <a
                               href={buildAdminProductWhatsAppUrl(product, whatsappNumber)}
@@ -152,7 +205,7 @@ const HomeCategoriesSection = memo(function HomeCategoriesSection({
                               rel="noopener noreferrer"
                               className="home-category-card__wa-btn"
                             >
-                              WhatsApp
+                              <span>WhatsApp</span>
                             </a>
                           </div>
                         </div>

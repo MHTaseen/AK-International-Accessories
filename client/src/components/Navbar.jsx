@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 import akLogo from '../assets/ak-logo.png';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
@@ -8,12 +8,20 @@ const Navbar = memo(function Navbar({
   activePage = 'home',
   onNavigate,
   newTrackerCount = 0,
+  searchQuery = '',
+  onSearch,
 }) {
   const { user, isAdmin, openAuthModal, logout } = useAuth();
   const { totalCount, setDrawerOpen } = useCart();
+  const [query, setQuery] = useState(searchQuery);
+
+  useEffect(() => {
+    setQuery(searchQuery);
+  }, [searchQuery]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    onSearch?.(query.trim());
   };
 
   const handleBrandClick = (event) => {
@@ -32,14 +40,14 @@ const Navbar = memo(function Navbar({
           aria-label="AK iNTERNATIONAL Accessories Home"
           onClick={handleBrandClick}
         >
-          <img
-            src={akLogo}
-            alt="AK iNTERNATIONAL Logo"
+          <span
+            role="img"
+            aria-label="AK iNTERNATIONAL Logo"
             className="glass-navbar__logo"
-            width="50"
-            height="50"
-            decoding="async"
-            fetchPriority="high"
+            style={{
+              WebkitMaskImage: `url(${akLogo})`,
+              maskImage: `url(${akLogo})`,
+            }}
           />
 
           <span className="glass-navbar__brand-text">
@@ -78,6 +86,8 @@ const Navbar = memo(function Navbar({
             className="glass-navbar__search-input"
             placeholder="Search phone accessories, models, brands..."
             aria-label="Search products"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
             spellCheck="false"
             maxLength={120}

@@ -1,13 +1,18 @@
 import { memo, useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
-import { buildAdminProductWhatsAppUrl } from '../utils/whatsapp.js';
+import {
+  buildAdminProductWhatsAppUrl,
+  getProductDisplayTitle,
+} from '../utils/whatsapp.js';
 import './ProductsPage.css';
 
 const ProductsPage = memo(function ProductsPage({
   onBackHome,
   selectedCategoryId = null,
   onClearCategoryFilter,
+  searchQuery = '',
+  onClearSearch,
   onOpenProduct,
   onDataChanged,
   whatsappNumber = '',
@@ -33,11 +38,18 @@ const ProductsPage = memo(function ProductsPage({
   const [showInlineNewCat, setShowInlineNewCat] = useState(false);
   const [inlineCatName, setInlineCatName] = useState('');
   const [inlineAsSubcategory, setInlineAsSubcategory] = useState(false);
+  const [inlineDupWarning, setInlineDupWarning] = useState('');
   const [creatingCat, setCreatingCat] = useState(false);
 
   const [uploadingFiles, setUploadingFiles] = useState(false);
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState('');
+
+  // Link Existing Products (from matched/other categories) Modal State
+  const [linkModalOpen, setLinkModalOpen] = useState(false);
+  const [allStoreProducts, setAllStoreProducts] = useState([]);
+  const [draftLinks, setDraftLinks] = useState([]);
+  const [savingLinks, setSavingLinks] = useState(false);
 
   const loadCategories = useCallback(async () => {
     try {
@@ -156,7 +168,7 @@ const ProductsPage = memo(function ProductsPage({
     setFormFields((prev) => prev.filter((_, idx) => idx !== index));
   };
 
-  const handleCreateInlineCategory = async () => {
+  const handleCreateInlineCategory = async (allowDuplicate = false) => {
     const trimmed = inlineCatName.trim();
     if (!trimmed) {
       setModalError('Enter a category name to create.');
@@ -179,9 +191,16 @@ const ProductsPage = memo(function ProductsPage({
           parentId,
           visibleInNavbar: true,
           visibleOnHome: true,
+          allowDuplicate,
         }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 409 && data.duplicateWarning) {
+        setInlineDupWarning(
+          data.error || `A category named "${trimmed}" already exists.`
+        );
+        return;
+      }
       if (!res.ok) {
         setModalError(data.error || 'Could not create category.');
         return;
@@ -197,6 +216,7 @@ const ProductsPage = memo(function ProductsPage({
         }
         setInlineCatName('');
         setInlineAsSubcategory(false);
+        setInlineDupWarning('');
         setShowInlineNewCat(false);
         onDataChanged?.();
       }
@@ -360,26 +380,157 @@ const ProductsPage = memo(function ProductsPage({
     ? categories.find((c) => c.id === selectedCategoryId)
     : null;
 
+  const openLinkModal = async () => {
+    if (!activeFilterCategory) return;
+    setDraftLinks(
+      (activeFilterCategory.linkedProducts || []).map((lp) => ({
+        productId: lp.productId,
+        hidden: Boolean(lp.hidden),
+      }))
+    );
+    setLinkModalOpen(true);
+    try {
+      const res = await fetch('/api/products/admin', { credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && Array.isArray(data.products)) {
+        // Exclude products already owned directly by this category
+        setAllStoreProducts(
+          data.products.filter((p) => p.categoryId !== activeFilterCategory.id)
+        );
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  const toggleDraftLink = (productId) => {
+    setDraftLinks((prev) => {
+      if (prev.some((l) => l.productId === productId)) {
+        return prev.filter((l) => l.productId !== productId);
+      }
+      return [...prev, { productId, hidden: false }];
+    });
+  };
+
+  const toggleDraftLinkHidden = (productId) => {
+    setDraftLinks((prev) =>
+      prev.map((l) =>
+        l.productId === productId ? { ...l, hidden: !l.hidden } : l
+      )
+    );
+  };
+
+  const saveCategoryLinks = async (nextLinks) => {
+    if (!activeFilterCategory) return;
+    setSavingLinks(true);
+    setError('');
+    try {
+      const res = await fetch(
+        `/api/categories/${encodeURIComponent(activeFilterCategory.id)}/linked-products`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({ linkedProducts: nextLinks }),
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || 'Could not update linked products.');
+        return;
+      }
+      if (data.category) {
+        setCategories((prev) =>
+          prev.map((c) => (c.id === data.category.id ? data.category : c))
+        );
+      }
+      setLinkModalOpen(false);
+      await loadProducts();
+      onDataChanged?.();
+    } catch {
+      setError('Unable to reach server.');
+    } finally {
+      setSavingLinks(false);
+    }
+  };
+
+  const handleToggleLinkedVisibility = (product) => {
+    if (!activeFilterCategory) return;
+    const current = activeFilterCategory.linkedProducts || [];
+    const next = current.map((lp) =>
+      lp.productId === product.id ? { ...lp, hidden: !lp.hidden } : lp
+    );
+    saveCategoryLinks(next);
+  };
+
+  const handleUnlinkProduct = (productId) => {
+    if (!activeFilterCategory) return;
+    const current = activeFilterCategory.linkedProducts || [];
+    const next = current.filter((lp) => lp.productId !== productId);
+    saveCategoryLinks(next);
+  };
+
+  const trimmedSearch = searchQuery.trim();
+  const visibleProducts = trimmedSearch
+    ? products.filter((product) => {
+      const cat = categories.find((c) => c.id === product.categoryId);
+      const parentCat = cat?.parentId
+        ? categories.find((c) => c.id === cat.parentId)
+        : null;
+      const haystack = [
+        product.categoryName || '',
+        cat?.name || '',
+        parentCat?.name || '',
+        ...(Array.isArray(product.customFields)
+          ? product.customFields.flatMap((f) => [f.label || '', f.value || ''])
+          : []),
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      const tokens = trimmedSearch.toLowerCase().split(/\s+/).filter(Boolean);
+      return tokens.every((tok) => haystack.includes(tok));
+    })
+    : products;
+
   return (
     <section className="products-page" aria-label="All products">
       <div className="products-page__container">
         <div className="products-page__header">
           <div>
             <h1 className="products-page__title">
-              {activeFilterCategory ? `${activeFilterCategory.name} Products` : 'All Products'}
+              {trimmedSearch
+                ? `Search: "${trimmedSearch}"`
+                : activeFilterCategory
+                  ? `${activeFilterCategory.name} Products`
+                  : 'All Products'}
             </h1>
             <p className="products-page__subtitle">
               {loading
                 ? 'Loading catalog...'
-                : `${products.length} ${products.length === 1 ? 'product' : 'products'} ${
-                    activeFilterCategory
-                      ? `in ${activeFilterCategory.name}`
-                      : 'across all categories'
-                  }`}
+                : `${visibleProducts.length} ${visibleProducts.length === 1 ? 'product' : 'products'} ${trimmedSearch
+                  ? `matching "${trimmedSearch}"`
+                  : activeFilterCategory
+                    ? `in ${activeFilterCategory.name}`
+                    : 'across all categories'
+                }`}
             </p>
           </div>
 
           <div className="products-page__header-actions">
+            {trimmedSearch && (
+              <button
+                type="button"
+                className="products-page__filter-clear"
+                onClick={onClearSearch}
+              >
+                Clear Search
+              </button>
+            )}
+
             {selectedCategoryId && (
               <button
                 type="button"
@@ -387,6 +538,16 @@ const ProductsPage = memo(function ProductsPage({
                 onClick={onClearCategoryFilter}
               >
                 Show All Categories
+              </button>
+            )}
+
+            {isAdmin && activeFilterCategory && (
+              <button
+                type="button"
+                className="products-page__filter-clear"
+                onClick={openLinkModal}
+              >
+                + Link Existing Products
               </button>
             )}
 
@@ -416,20 +577,24 @@ const ProductsPage = memo(function ProductsPage({
           </div>
         )}
 
-        {!loading && !error && products.length === 0 && (
+        {!loading && !error && visibleProducts.length === 0 && (
           <div className="products-page__empty-card">
-            <p className="products-page__empty-title">No products added yet</p>
+            <p className="products-page__empty-title">
+              {trimmedSearch ? `No products found for "${trimmedSearch}"` : 'No products added yet'}
+            </p>
             <p className="products-page__empty-text">
-              {isAdmin
-                ? 'Click "+ Add Product" above to choose a category, upload files, and add custom fields.'
-                : 'Products added by the admin in any category will automatically appear here.'}
+              {trimmedSearch
+                ? 'Try a different model, brand, or category name, or click "Clear Search" above.'
+                : isAdmin
+                  ? 'Click "+ Add Product" above to choose a category, upload files, and add custom fields.'
+                  : 'Products added by the admin in any category will automatically appear here.'}
             </p>
           </div>
         )}
 
-        {!loading && products.length > 0 && (
+        {!loading && visibleProducts.length > 0 && (
           <div className="products-page__grid">
-            {products.map((product) => {
+            {visibleProducts.map((product) => {
               const primaryMedia =
                 product.media.find((m) => m.kind === 'image' || m.kind === 'video') || null;
               const extraFiles = product.media.filter((m) => m !== primaryMedia);
@@ -452,13 +617,23 @@ const ProductsPage = memo(function ProductsPage({
                     }}
                   >
                     {primaryMedia?.kind === 'image' ? (
-                      <img
-                        src={primaryMedia.url}
-                        alt={product.fields[0]?.value || product.categoryName || 'Product'}
-                        className="product-card__img"
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      <>
+                        <img
+                          src={primaryMedia.url}
+                          alt=""
+                          aria-hidden="true"
+                          className="product-card__img-ambient"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <img
+                          src={primaryMedia.url}
+                          alt={product.fields[0]?.value || product.categoryName || 'Product'}
+                          className="product-card__img"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </>
                     ) : primaryMedia?.kind === 'video' ? (
                       <video
                         src={primaryMedia.url}
@@ -497,13 +672,15 @@ const ProductsPage = memo(function ProductsPage({
                       {isAdmin && (
                         <>
                           <span
-                            className={`product-card__status${
-                              product.showOnHome ? ' is-home' : ''
-                            }`}
+                            className={`product-card__status${product.showOnHome ? ' is-home' : ''
+                              }`}
                           >
                             {product.showOnHome ? 'On Home' : 'Not on Home'}
                           </span>
-                          {product.hidden && (
+                          {product.isLinked && (
+                            <span className="product-card__status">Linked</span>
+                          )}
+                          {(product.hidden || product.linkedHidden) && (
                             <span className="product-card__status is-hidden">Hidden</span>
                           )}
                         </>
@@ -557,38 +734,59 @@ const ProductsPage = memo(function ProductsPage({
 
                     {isAdmin && (
                       <div className="product-card__admin-actions">
-                        <button
-                          type="button"
-                          className="product-card__btn"
-                          onClick={() => openEditModal(product)}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          className="product-card__btn"
-                          onClick={() =>
-                            handleQuickToggle(product, { showOnHome: !product.showOnHome })
-                          }
-                        >
-                          {product.showOnHome ? 'Remove Home' : 'Show Home'}
-                        </button>
-                        <button
-                          type="button"
-                          className="product-card__btn"
-                          onClick={() =>
-                            handleQuickToggle(product, { hidden: !product.hidden })
-                          }
-                        >
-                          {product.hidden ? 'Unhide' : 'Hide'}
-                        </button>
-                        <button
-                          type="button"
-                          className="product-card__btn product-card__btn--danger"
-                          onClick={() => handleDeleteProduct(product.id)}
-                        >
-                          Delete
-                        </button>
+                        {product.isLinked ? (
+                          <>
+                            <button
+                              type="button"
+                              className="product-card__btn"
+                              onClick={() => handleToggleLinkedVisibility(product)}
+                            >
+                              {product.linkedHidden ? 'Show in Category' : 'Hide in Category'}
+                            </button>
+                            <button
+                              type="button"
+                              className="product-card__btn product-card__btn--danger"
+                              onClick={() => handleUnlinkProduct(product.id)}
+                            >
+                              Unlink
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className="product-card__btn"
+                              onClick={() => openEditModal(product)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="product-card__btn"
+                              onClick={() =>
+                                handleQuickToggle(product, { showOnHome: !product.showOnHome })
+                              }
+                            >
+                              {product.showOnHome ? 'Remove Home' : 'Show Home'}
+                            </button>
+                            <button
+                              type="button"
+                              className="product-card__btn"
+                              onClick={() =>
+                                handleQuickToggle(product, { hidden: !product.hidden })
+                              }
+                            >
+                              {product.hidden ? 'Unhide' : 'Hide'}
+                            </button>
+                            <button
+                              type="button"
+                              className="product-card__btn product-card__btn--danger"
+                              onClick={() => handleDeleteProduct(product.id)}
+                            >
+                              Delete
+                            </button>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>
@@ -704,12 +902,25 @@ const ProductsPage = memo(function ProductsPage({
                     <button
                       type="button"
                       className="product-modal__inline-create"
-                      onClick={handleCreateInlineCategory}
+                      onClick={() => handleCreateInlineCategory(false)}
                       disabled={creatingCat}
                     >
                       {creatingCat ? 'Creating...' : 'Create'}
                     </button>
                   </div>
+                  {inlineDupWarning && (
+                    <div className="product-modal__error" role="alert">
+                      <span>{inlineDupWarning} </span>
+                      <button
+                        type="button"
+                        className="product-modal__inline-toggle"
+                        onClick={() => handleCreateInlineCategory(true)}
+                        disabled={creatingCat}
+                      >
+                        Create Anyway
+                      </button>
+                    </div>
+                  )}
                   {formMainCatId && (
                     <label className="product-modal__checkbox">
                       <input
@@ -867,11 +1078,115 @@ const ProductsPage = memo(function ProductsPage({
                 {saving
                   ? 'Saving...'
                   : editingProductId
-                  ? 'Save Changes'
-                  : 'Create Product'}
+                    ? 'Save Changes'
+                    : 'Create Product'}
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Admin Modal: Select & Hide Existing Products From Matched/Other Categories */}
+      {linkModalOpen && isAdmin && activeFilterCategory && (
+        <div
+          className="product-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Link existing products to category"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLinkModalOpen(false);
+          }}
+        >
+          <div className="product-modal">
+            <div className="product-modal__header">
+              <h2 className="product-modal__title">
+                Link Existing Products to {activeFilterCategory.name}
+              </h2>
+              <button
+                type="button"
+                className="product-modal__close"
+                onClick={() => setLinkModalOpen(false)}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="product-modal__empty-hint">
+              Select products from matched or other categories to display in{' '}
+              <strong>{activeFilterCategory.name}</strong>. You can also hide any linked product here without affecting its original category.
+            </p>
+
+            {allStoreProducts.length === 0 ? (
+              <p className="product-modal__empty-hint">
+                No products exist in other categories yet.
+              </p>
+            ) : (
+              <div className="product-modal__link-list">
+                {[...allStoreProducts]
+                  .sort((a, b) => {
+                    const targetName = activeFilterCategory.name.toLowerCase();
+                    const aMatch = (a.categoryName || '').toLowerCase() === targetName ? 0 : 1;
+                    const bMatch = (b.categoryName || '').toLowerCase() === targetName ? 0 : 1;
+                    return aMatch - bMatch;
+                  })
+                  .map((p) => {
+                    const linkObj = draftLinks.find((l) => l.productId === p.id);
+                    const isSelected = Boolean(linkObj);
+                    const isMatchedCat =
+                      (p.categoryName || '').toLowerCase() ===
+                      activeFilterCategory.name.toLowerCase();
+
+                    return (
+                      <div key={p.id} className="product-modal__link-row">
+                        <label className="product-modal__checkbox">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleDraftLink(p.id)}
+                          />
+                          <span>
+                            <strong>{getProductDisplayTitle(p)}</strong>{' '}
+                            <small>
+                              ({p.categoryName}
+                              {isMatchedCat ? ' • Matched Category' : ''})
+                            </small>
+                          </span>
+                        </label>
+
+                        {isSelected && (
+                          <button
+                            type="button"
+                            className="product-modal__inline-toggle"
+                            onClick={() => toggleDraftLinkHidden(p.id)}
+                          >
+                            {linkObj.hidden ? 'Hidden (Click to Show)' : 'Visible (Click to Hide)'}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+
+            <div className="product-modal__actions">
+              <button
+                type="button"
+                className="product-modal__cancel"
+                onClick={() => setLinkModalOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="product-modal__save"
+                disabled={savingLinks}
+                onClick={() => saveCategoryLinks(draftLinks)}
+              >
+                {savingLinks ? 'Saving...' : 'Save Linked Products'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </section>
