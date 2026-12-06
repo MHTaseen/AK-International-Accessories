@@ -14,7 +14,6 @@ import ProductDetailPage from './components/ProductDetailPage.jsx';
 import CartDrawer from './components/CartDrawer.jsx';
 import Footer from './components/Footer.jsx';
 import WhatsAppFloat from './components/WhatsAppFloat.jsx';
-import ThemeSwitcher from './components/ThemeSwitcher.jsx';
 import AuthModal from './components/AuthModal.jsx';
 
 const DEFAULT_CONFIG = {
@@ -267,7 +266,6 @@ function AppContent() {
         whatsappNumber={siteConfig.whatsappNumber}
         onConfigUpdated={setSiteConfig}
       />
-      <ThemeSwitcher />
       <CartDrawer
         onOpenProduct={handleOpenProductDetail}
         whatsappNumber={siteConfig.whatsappNumber}
