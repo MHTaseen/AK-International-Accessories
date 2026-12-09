@@ -131,6 +131,26 @@
   filter: brightness(1.12);
 }
 
+.glass-footer__map-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.36rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: var(--white-pure);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.glass-footer__map-edit-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
 .glass-footer__bottom {
   padding-top: 1.25rem;
   border-top: 1px solid rgba(236, 241, 248, 0.14);
@@ -156,7 +176,9 @@
 
 .footer-modal {
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
+  max-height: 92vh;
+  overflow-y: auto;
   padding: 1.4rem;
   border-radius: 22px;
   background: linear-gradient(
@@ -239,6 +261,21 @@
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--burgundy-primary);
+}
+
+.footer-modal__hint {
+  font-size: 0.73rem;
+  color: rgba(6, 28, 78, 0.72);
+  line-height: 1.35;
+}
+
+.footer-modal__map-preview {
+  width: 100%;
+  height: 130px;
+  border: 1px solid rgba(6, 28, 78, 0.22);
+  border-radius: 12px;
+  margin-top: 0.25rem;
+  background: rgba(6, 28, 78, 0.06);
 }
 
 .footer-modal__actions {

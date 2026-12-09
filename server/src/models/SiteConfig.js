@@ -66,8 +66,8 @@ const siteConfigSchema = new mongoose.Schema(
     },
     mapLocation: {
       type: String,
-      default: '1126, Jhawtola, Cumilla, Bangladesh',
-      maxlength: 250,
+      default: 'AK international, 4th Floor, Sattar Khan Complex, Cumilla 3500',
+      maxlength: 1000,
     },
     whatsappNumber: {
       type: String,

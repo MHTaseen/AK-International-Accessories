@@ -18,7 +18,8 @@ const DEFAULT_SECTIONS = [
     order: 1,
     title: 'Location',
     items: [
-      '1126, Jhawtola, Cumilla',
+      'AK international, 4th Floor',
+      'Sattar Khan Complex, Cumilla 3500',
       'Bangladesh',
       'Nationwide Express Delivery',
     ],
@@ -53,8 +54,94 @@ const DEFAULT_SECTIONS = [
   },
 ];
 
+function normalizeMapInput(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  // If admin pasted a Google Maps <iframe> embed snippet, extract its src URL
+  const iframeSrcMatch = trimmed.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+  if (iframeSrcMatch?.[1]) {
+    return iframeSrcMatch[1].trim();
+  }
+  return trimmed;
+}
+
+function resolveMapUrls(rawLocation, fallbackAddress = 'AK international, 4th Floor, Sattar Khan Complex, Cumilla 3500') {
+  const cleaned = normalizeMapInput(rawLocation) || fallbackAddress;
+  const fallbackQuery = encodeURIComponent(fallbackAddress || 'AK international, 4th Floor, Sattar Khan Complex, Cumilla 3500');
+
+  if (/^https?:\/\//i.test(cleaned)) {
+    try {
+      const parsed = new URL(cleaned);
+      const host = parsed.hostname.toLowerCase();
+      const isGoogleMapsHost =
+        host === 'maps.google.com' ||
+        host === 'www.google.com' ||
+        host === 'google.com' ||
+        host === 'maps.app.goo.gl' ||
+        host === 'goo.gl';
+
+      if (isGoogleMapsHost) {
+        // Direct Google Maps embed URL
+        if (parsed.pathname.startsWith('/maps/embed') || parsed.searchParams.get('output') === 'embed') {
+          const qParam = parsed.searchParams.get('q');
+          const directionsUrl = qParam
+            ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(qParam)}`
+            : `https://www.google.com/maps/search/?api=1&query=${fallbackQuery}`;
+          return { embedUrl: cleaned, directionsUrl };
+        }
+
+        // Extract @lat,lng from Google Maps place/view URLs
+        const atCoords = cleaned.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+        if (atCoords) {
+          const coords = `${atCoords[1]},${atCoords[2]}`;
+          return {
+            embedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(coords)}&t=&z=16&ie=UTF8&iwloc=&output=embed`,
+            directionsUrl: cleaned,
+          };
+        }
+
+        // Extract ?q=... or ?query=...
+        const queryParam =
+          parsed.searchParams.get('q') ||
+          parsed.searchParams.get('query') ||
+          parsed.searchParams.get('destination');
+        if (queryParam) {
+          return {
+            embedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(queryParam)}&t=&z=15&ie=UTF8&iwloc=&output=embed`,
+            directionsUrl: cleaned,
+          };
+        }
+
+        // Extract /maps/place/<Place+Name>/
+        const placeMatch = parsed.pathname.match(/\/maps\/place\/([^/]+)/);
+        if (placeMatch?.[1]) {
+          const placeName = decodeURIComponent(placeMatch[1].replace(/\+/g, ' '));
+          return {
+            embedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(placeName)}&t=&z=15&ie=UTF8&iwloc=&output=embed`,
+            directionsUrl: cleaned,
+          };
+        }
+
+        // Short link (e.g. maps.app.goo.gl): use exact link for directions and address lines for embed
+        return {
+          embedUrl: `https://maps.google.com/maps?q=${fallbackQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`,
+          directionsUrl: cleaned,
+        };
+      }
+    } catch {
+      // Fall through to plain address search
+    }
+  }
+
+  const encodedLoc = encodeURIComponent(cleaned);
+  return {
+    embedUrl: `https://maps.google.com/maps?q=${encodedLoc}&t=&z=15&ie=UTF8&iwloc=&output=embed`,
+    directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodedLoc}`,
+  };
+}
+
 const Footer = memo(function Footer({
-  mapLocation = '1126, Jhawtola, Cumilla, Bangladesh',
+  mapLocation = 'AK international, 4th Floor, Sattar Khan Complex, Cumilla 3500',
   onConfigUpdated,
 }) {
   const { isAdmin } = useAuth();
@@ -146,7 +233,12 @@ const Footer = memo(function Footer({
       }
 
       // If editing Location section, also persist Google Maps shop location
-      if (editingKey === 'location' && editMapLocation.trim()) {
+      if (editingKey === 'location') {
+        const nextMapLoc = normalizeMapInput(editMapLocation) || items.join(', ');
+        if (nextMapLoc.length < 3) {
+          setSaveError('Please enter a valid shop location, address, or Google Maps link.');
+          return;
+        }
         const mapRes = await fetch('/api/site-config/location', {
           method: 'PUT',
           headers: {
@@ -154,10 +246,14 @@ const Footer = memo(function Footer({
             'X-Requested-With': 'XMLHttpRequest',
           },
           credentials: 'same-origin',
-          body: JSON.stringify({ mapLocation: editMapLocation.trim() }),
+          body: JSON.stringify({ mapLocation: nextMapLoc }),
         });
         const mapData = await mapRes.json().catch(() => ({}));
-        if (mapRes.ok && mapData.config) {
+        if (!mapRes.ok) {
+          setSaveError(mapData.error || 'Could not update shop map location.');
+          return;
+        }
+        if (mapData.config) {
           onConfigUpdated?.(mapData.config);
         }
       }
@@ -170,9 +266,14 @@ const Footer = memo(function Footer({
     }
   };
 
-  const encodedLoc = encodeURIComponent(mapLocation || '1126, Jhawtola, Cumilla, Bangladesh');
-  const mapEmbedUrl = `https://maps.google.com/maps?q=${encodedLoc}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
-  const mapDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedLoc}`;
+  const locationSection = sections.find((s) => s.key === 'location');
+  const fallbackAddress =
+    (locationSection?.items || []).join(', ') || 'AK international, 4th Floor, Sattar Khan Complex, Cumilla 3500';
+  const { embedUrl: mapEmbedUrl, directionsUrl: mapDirectionsUrl } = resolveMapUrls(
+    mapLocation,
+    fallbackAddress
+  );
+  const previewMap = resolveMapUrls(editMapLocation, editLinesText.split('\n').filter(Boolean).join(', ') || fallbackAddress);
 
   return (
     <footer className="glass-footer" role="contentinfo">
@@ -219,6 +320,15 @@ const Footer = memo(function Footer({
                   >
                     Get Directions on Google Maps →
                   </a>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      className="glass-footer__map-edit-btn"
+                      onClick={() => openEditor(section)}
+                    >
+                      Set Shop Location
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -285,7 +395,7 @@ const Footer = memo(function Footer({
             {editingKey === 'location' && (
               <div className="footer-modal__field">
                 <label className="footer-modal__label" htmlFor="footer-map-input">
-                  Google Maps Shop Location (updates live map &amp; directions)
+                  Shop Location (Address, Coordinates, or Google Maps Link)
                 </label>
                 <input
                   id="footer-map-input"
@@ -293,9 +403,19 @@ const Footer = memo(function Footer({
                   className="footer-modal__input"
                   value={editMapLocation}
                   onChange={(e) => setEditMapLocation(e.target.value)}
-                  placeholder="e.g. 1126, Jhawtola, Cumilla, Bangladesh"
-                  maxLength={250}
+                  placeholder="Paste shop address, lat/lng, or Google Maps link"
+                  maxLength={1000}
                   required
+                />
+                <span className="footer-modal__hint">
+                  Accepts a full address, coordinates (e.g. 23.4607, 91.1809), or any Google Maps share/embed link.
+                </span>
+                <iframe
+                  title="Shop Location Live Map Preview"
+                  src={previewMap.embedUrl}
+                  className="footer-modal__map-preview"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
                 />
               </div>
             )}

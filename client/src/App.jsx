@@ -20,7 +20,7 @@ const DEFAULT_CONFIG = {
   homeSectionOrder: ['showcase', 'image-train', 'features', 'categories'],
   imageTrain: [],
   showcaseSlots: [],
-  mapLocation: '1126, Jhawtola, Cumilla, Bangladesh',
+  mapLocation: 'AK international, 4th Floor, Sattar Khan Complex, Cumilla 3500',
   whatsappNumber: '',
 };
 

@@ -18,7 +18,7 @@ const DEFAULT_DEV_CONFIG = {
     { slot: 1, slides: [], imageUrl: '', title: '', productId: '', categoryId: '' },
     { slot: 2, slides: [], imageUrl: '', title: '', productId: '', categoryId: '' },
   ],
-  mapLocation: '1126, Jhawtola, Cumilla, Bangladesh',
+  mapLocation: 'AK international, 4th Floor, Sattar Khan Complex, Cumilla 3500',
   whatsappNumber: '',
 };
 
@@ -90,7 +90,7 @@ function serializeConfig(doc) {
     homeSectionOrder: order,
     imageTrain: Array.isArray(doc.imageTrain) ? doc.imageTrain : [],
     showcaseSlots: slots,
-    mapLocation: doc.mapLocation || '1126, Jhawtola, Cumilla, Bangladesh',
+    mapLocation: doc.mapLocation || 'AK international, 4th Floor, Sattar Khan Complex, Cumilla 3500',
     whatsappNumber: doc.whatsappNumber || '',
   };
 }
@@ -243,12 +243,17 @@ router.put('/showcase/:slot', adminWriteLimiter, requireAdmin, async (req, res, 
   }
 });
 
-// Admin: update Google Maps shop location
+// Admin: update Google Maps shop location (accepts address, coordinates, Google Maps URL, or iframe embed snippet)
 router.put('/location', adminWriteLimiter, requireAdmin, async (req, res, next) => {
   try {
-    const mapLocation = sanitizeText(req.body?.mapLocation || '', 250);
+    let rawLoc = typeof req.body?.mapLocation === 'string' ? req.body.mapLocation.trim() : '';
+    const iframeMatch = rawLoc.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+    if (iframeMatch?.[1]) {
+      rawLoc = iframeMatch[1].trim();
+    }
+    const mapLocation = sanitizeText(rawLoc, 1000);
     if (mapLocation.length < 3) {
-      return res.status(400).json({ error: 'Please enter a valid shop location or address.' });
+      return res.status(400).json({ error: 'Please enter a valid shop location, address, or Google Maps link.' });
     }
     const updated = await saveConfigPatch({ mapLocation });
     return res.status(200).json({ config: serializeConfig(updated) });

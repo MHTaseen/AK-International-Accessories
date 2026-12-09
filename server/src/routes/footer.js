@@ -22,7 +22,8 @@ const DEFAULT_FOOTER_SECTIONS = [
     order: 1,
     title: 'Location',
     items: [
-      '1126, Jhawtola, Cumilla',
+      'AK international, 4th Floor',
+      'Sattar Khan Complex, Cumilla 3500',
       'Bangladesh',
       'Nationwide Express Delivery',
     ],

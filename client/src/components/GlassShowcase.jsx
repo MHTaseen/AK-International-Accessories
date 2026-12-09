@@ -183,46 +183,34 @@ const GlassShowcase = memo(function GlassShowcase({
     if (!draftTitle) setDraftTitle(getProductDisplayTitle(prod));
   };
 
+  const buildDraftSlide = (existingId = null) => {
+    const catName = categories.find((c) => c.id === draftCategoryId)?.name || '';
+    return {
+      id: existingId || `slide-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      imageUrl: draftImageUrl,
+      title: draftTitle.trim() || catName,
+      categoryId: draftCategoryId || '',
+      productId: draftProductId || '',
+    };
+  };
+
   const handleAddSlideToDraft = () => {
     if (!draftImageUrl) {
       setError('Upload an image from your device or pick a product image from the website.');
       return;
     }
-    if (!draftCategoryId) {
-      setError('Please select the category this slide should open when clicked.');
-      return;
-    }
 
-    const catName = categories.find((c) => c.id === draftCategoryId)?.name || '';
     if (editingSlideId) {
       setEditSlides((prev) =>
-        prev.map((s) =>
-          s.id === editingSlideId
-            ? {
-                ...s,
-                imageUrl: draftImageUrl,
-                title: draftTitle.trim() || catName,
-                categoryId: draftCategoryId,
-                productId: draftProductId,
-              }
-            : s
-        )
+        prev.map((s) => (s.id === editingSlideId ? buildDraftSlide(s.id) : s))
       );
       setEditingSlideId(null);
     } else {
-      setEditSlides((prev) => [
-        ...prev,
-        {
-          id: `slide-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          imageUrl: draftImageUrl,
-          title: draftTitle.trim() || catName,
-          categoryId: draftCategoryId,
-          productId: draftProductId,
-        },
-      ]);
+      setEditSlides((prev) => [...prev, buildDraftSlide()]);
     }
     setDraftImageUrl('');
     setDraftTitle('');
+    setDraftCategoryId('');
     setDraftProductId('');
     setError('');
   };
@@ -234,6 +222,25 @@ const GlassShowcase = memo(function GlassShowcase({
 
   const handleSaveSlot = async (event) => {
     event.preventDefault();
+
+    // Auto-include any uploaded/selected draft image even if the user clicked "Save Slider" directly
+    let slidesToSave = editSlides;
+    if (draftImageUrl) {
+      if (editingSlideId) {
+        slidesToSave = editSlides.map((s) =>
+          s.id === editingSlideId ? buildDraftSlide(s.id) : s
+        );
+      } else {
+        slidesToSave = [...editSlides, buildDraftSlide()];
+      }
+      setEditSlides(slidesToSave);
+      setEditingSlideId(null);
+      setDraftImageUrl('');
+      setDraftTitle('');
+      setDraftCategoryId('');
+      setDraftProductId('');
+    }
+
     setSaving(true);
     setError('');
     try {
@@ -244,7 +251,7 @@ const GlassShowcase = memo(function GlassShowcase({
           'X-Requested-With': 'XMLHttpRequest',
         },
         credentials: 'same-origin',
-        body: JSON.stringify({ slides: editSlides }),
+        body: JSON.stringify({ slides: slidesToSave }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -403,14 +410,13 @@ const GlassShowcase = memo(function GlassShowcase({
             {editSlides.length > 0 && (
               <div className="showcase-modal__slides-list">
                 {editSlides.map((s, idx) => {
-                  const catName =
-                    categories.find((c) => c.id === s.categoryId)?.name || 'Category';
+                  const catName = categories.find((c) => c.id === s.categoryId)?.name || '';
                   return (
                     <div key={s.id} className="showcase-modal__slide-item">
                       <img src={s.imageUrl} alt="" className="showcase-modal__slide-thumb" />
                       <div className="showcase-modal__slide-meta">
                         <strong>{s.title || `Slide ${idx + 1}`}</strong>
-                        <span>Opens: {catName}</span>
+                        <span>{catName ? `Opens: ${catName}` : 'Banner image (no linked category)'}</span>
                       </div>
                       <button
                         type="button"
@@ -441,7 +447,7 @@ const GlassShowcase = memo(function GlassShowcase({
 
               <div className="showcase-modal__field">
                 <label className="showcase-modal__label" htmlFor="sc-category">
-                  Target Category (clicking slide opens all products in this category)
+                  Target Category (optional — clicking slide opens this category)
                 </label>
                 <select
                   id="sc-category"
